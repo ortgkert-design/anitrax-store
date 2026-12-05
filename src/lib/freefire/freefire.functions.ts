@@ -102,6 +102,26 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
         throw failure?.reason ?? new Error('No se encontró información para ese LD.');
       }
       const player = success.value;
+      const existing = await context.supabase
+        .from('free_fire_verifications')
+        .select('uid,region,nickname,details')
+        .eq('user_id', context.userId)
+        .eq('uid', player.uid)
+        .eq('region', player.region)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!existing.error && existing.data && typeof existing.data.details === 'object' && existing.data.details !== null && Object.keys(existing.data.details).length > 0) {
+        return {
+          ok: true as const,
+          player: {
+            uid: existing.data.uid,
+            nickname: existing.data.nickname,
+            region: existing.data.region,
+            info: existing.data.details,
+          },
+        };
+      }
       const saved = await context.supabase.from('free_fire_verifications').insert({ user_id: context.userId, uid: player.uid, region: player.region, nickname: player.nickname, details: player.info, context: 'saved' });
       if (saved.error) throw new Error('No se pudo guardar este LD.');
       return { ok: true as const, player };

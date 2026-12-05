@@ -3,12 +3,16 @@ import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-quer
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
+  BadgeCheck,
   CheckCircle2,
   ChevronDown,
   CircleUserRound,
   Coins,
   CreditCard,
+  Globe2,
+  Heart,
   Minus,
+  Swords,
   Plus,
   ShieldCheck,
   Trash2,
@@ -80,8 +84,36 @@ function asRecord(value: unknown): DetailRecord {
 }
 
 function displayValue(value: unknown) {
-  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
   return null;
+}
+
+function hasDetails(value: unknown) {
+  return Object.keys(asRecord(value)).length > 0;
+}
+
+function firstDisplayValue(...values: unknown[]) {
+  for (const value of values) {
+    const formatted = displayValue(value);
+    if (formatted && formatted.trim()) return formatted;
+  }
+  return null;
+}
+
+function regionLabel(region: string) {
+  const labels: Record<string, string> = {
+    br: "Brasil",
+    sg: "Singapur",
+    ind: "India",
+  };
+  return labels[region.toLowerCase()] ?? region.toUpperCase();
+}
+
+function customerError(error: unknown, fallback: string) {
+  const message = error instanceof Error ? error.message : "";
+  return /api|backend|servidor|proveedor|integraci[oó]n|clave/i.test(message) ? fallback : message || fallback;
 }
 
 function PlayerIdentityCard({
@@ -93,14 +125,28 @@ function PlayerIdentityCard({
 }) {
   const root = asRecord(identity.details);
   const basic = asRecord(root["basicInfo"]);
-  const details = [
-    ["Nivel", displayValue(basic["level"] ?? basic["levelId"])],
-    ["Me gusta", displayValue(basic["liked"] ?? basic["likes"])],
-    ["Región", identity.region.toUpperCase()],
-  ].filter((item): item is [string, string] => Boolean(item[1]));
+  const clan = asRecord(root["clanBasicInfo"] ?? root["clanInfo"] ?? root["clan"]);
+  const clanName = firstDisplayValue(clan["clanName"], clan["name"], clan["clan_name"]);
+  const level = firstDisplayValue(basic["level"], basic["levelId"]);
+  const likes = firstDisplayValue(basic["liked"], basic["likes"]);
+  const members = firstDisplayValue(clan["memberNum"], clan["members"], clan["member_count"]);
+  const capacity = firstDisplayValue(clan["capacity"], clan["maxMembers"], clan["max_members"]);
+  const stats: Array<[string, string, ReactNode]> = [];
+  if (level) stats.push(["Nivel", level, <BadgeCheck aria-hidden="true" />]);
+  if (likes) stats.push(["Me gusta", likes, <Heart aria-hidden="true" />]);
+  stats.push(["Clan", clanName ?? "Sin clan", <Swords aria-hidden="true" />]);
+  const profileDetails: Array<[string, string, ReactNode]> = [
+    ["Región de cuenta", regionLabel(identity.region), <Globe2 aria-hidden="true" />],
+    ["Clan", clanName ?? "Sin clan", <Swords aria-hidden="true" />],
+    ["Nivel", level ?? "No disponible", <BadgeCheck aria-hidden="true" />],
+    ["Me gusta", likes ?? "No disponible", <Heart aria-hidden="true" />],
+  ];
+  if (members) {
+    profileDetails.push(["Miembros del clan", capacity ? `${members} / ${capacity}` : members, <Users aria-hidden="true" />]);
+  }
 
   return (
-    <div className={`player-identity-card ${alternate ? "player-identity-card--alternate" : ""}`}>
+    <article className={`player-identity-card ${alternate ? "player-identity-card--alternate" : ""}`}>
       <div className="player-identity-card__top">
         <div className="player-identity-card__avatar">
           <CircleUserRound aria-hidden="true" />
@@ -114,23 +160,35 @@ function PlayerIdentityCard({
         </div>
         <span className="player-identity-card__region">{identity.region.toUpperCase()}</span>
       </div>
-      {details.length > 0 && (
+      <div className="player-identity-card__summary">
+        <span><ShieldCheck aria-hidden="true" /> Jugador identificado</span>
+        <small>Información lista para la entrega</small>
+      </div>
+      {stats.length > 0 && (
         <div className="player-identity-card__stats">
-          {details.map(([label, value]) => (
+          {stats.map(([label, value, icon]) => (
             <div key={label}>
-              <span>{label}</span>
+              <span>{icon}{label}</span>
               <strong>{value}</strong>
             </div>
           ))}
         </div>
       )}
+      <div className="player-identity-card__facts">
+        {profileDetails.map(([label, value, icon]) => (
+          <div key={label}>
+            <span>{icon}{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
       <details className="player-identity-card__details">
         <summary>
-          Ver información completa <ChevronDown aria-hidden="true" />
+          Ver datos adicionales <ChevronDown aria-hidden="true" />
         </summary>
         <pre>{JSON.stringify(identity.details ?? {}, null, 2)}</pre>
       </details>
-    </div>
+    </article>
   );
 }
 
@@ -148,9 +206,10 @@ function Cart() {
   const savedLds = useMemo(
     () =>
       Array.from(
-        new Map(
-          ((accountData.savedLds ?? []) as SavedLd[]).map((item) => [item.uid, item]),
-        ).values(),
+        ((accountData.savedLds ?? []) as SavedLd[]).reduce((map, item) => {
+          if (!map.has(item.uid)) map.set(item.uid, item);
+          return map;
+        }, new Map<string, SavedLd>()).values(),
       ),
     [accountData.savedLds],
   );
@@ -229,18 +288,24 @@ function Cart() {
     if (
       usingOtherLd ||
       !defaultIdentity?.uid ||
-      defaultIdentity.details ||
+      hasDetails(defaultIdentity.details) ||
       verifiedDefault.current === defaultIdentity.uid
     ) {
       return;
     }
-    verifiedDefault.current = defaultIdentity.uid;
+    let active = true;
     void saveLd({ data: { uid: defaultIdentity.uid } })
       .then((result) => {
-        if (!usingOtherLd) setIdentity(result.player);
+        if (active && !usingOtherLd) {
+          verifiedDefault.current = defaultIdentity.uid;
+          setIdentity(result.player);
+        }
         void qc.invalidateQueries({ queryKey: ["account"] });
       })
       .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [defaultIdentity, qc, saveLd, usingOtherLd]);
 
   useEffect(() => {
@@ -252,7 +317,7 @@ function Cart() {
       return;
     }
     const known = savedLds.find((item) => item.uid === clean);
-    if (known) {
+    if (known && hasDetails(known.details)) {
       setIdentity({
         uid: known.uid,
         nickname: known.nickname,
@@ -274,7 +339,7 @@ function Cart() {
       } catch (error) {
         if (active) {
           setIdentity(undefined);
-          toast.error(error instanceof Error ? error.message : "No se encontró ese LD");
+          toast.error(customerError(error, "No pudimos cargar ese jugador. Revisa el LD e inténtalo de nuevo."));
         }
       } finally {
         if (active) setCheckingLd(false);
@@ -352,7 +417,7 @@ function Cart() {
       await nav({ to: "/compras" });
       toast.success("Pedido creado");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo crear el pedido");
+      toast.error(customerError(error, "No se pudo crear el pedido. Revisa tus datos e inténtalo de nuevo."));
     } finally {
       setBusy(false);
     }
@@ -372,8 +437,8 @@ function Cart() {
         <div className="cart-hero__status">
           <ShieldCheck aria-hidden="true" />
           <span>
-            <strong>Datos protegidos</strong>
-            <small>La API key nunca llega al navegador.</small>
+            <strong>Compra protegida</strong>
+            <small>Tus datos se revisan antes de confirmar.</small>
           </span>
         </div>
       </header>
@@ -552,8 +617,8 @@ function Cart() {
               <div className="cart-security-note">
                 <ShieldCheck aria-hidden="true" />
                 <span>
-                  La información se verifica y se guarda de forma segura en tu cuenta. La clave de
-                  Free Fire solo se usa en el servidor.
+                  La información de tu jugador se verifica y se guarda de forma segura en tu cuenta
+                  para agilizar tus próximas compras.
                 </span>
               </div>
             </Step>
@@ -714,8 +779,8 @@ function Cart() {
                 </div>
               )}
               <p>
-                Al crear el pedido se validan nuevamente el LD, los productos, el descuento y el
-                saldo en backend.
+                Antes de confirmar revisamos el LD, los productos, el descuento y el saldo para que
+                tu pedido llegue a la cuenta correcta.
               </p>
               <Button
                 type="submit"
