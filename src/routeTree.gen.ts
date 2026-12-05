@@ -23,6 +23,7 @@ import { Route as AuthenticatedAdminWalletRouteImport } from './routes/_authenti
 import { Route as AuthenticatedCarritoRouteImport } from './routes/_authenticated.carrito'
 import { Route as AuthenticatedComprasRouteImport } from './routes/_authenticated.compras'
 import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated.finance'
+import { Route as AuthenticatedFreeFireRouteImport } from './routes/_authenticated.free-fire'
 import { Route as AuthenticatedPayRouteImport } from './routes/_authenticated.pay'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated.perfil'
 import { Route as AuthenticatedPointsRouteImport } from './routes/_authenticated.points'
@@ -100,6 +101,11 @@ const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
   path: '/finance',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFreeFireRoute = AuthenticatedFreeFireRouteImport.update({
+  id: '/free-fire',
+  path: '/free-fire',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPayRoute = AuthenticatedPayRouteImport.update({
   id: '/pay',
   path: '/pay',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/carrito': typeof AuthenticatedCarritoRoute
   '/compras': typeof AuthenticatedComprasRoute
   '/finance': typeof AuthenticatedFinanceRoute
+  '/free-fire': typeof AuthenticatedFreeFireRoute
   '/pay': typeof AuthenticatedPayRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/carrito': typeof AuthenticatedCarritoRoute
   '/compras': typeof AuthenticatedComprasRoute
   '/finance': typeof AuthenticatedFinanceRoute
+  '/free-fire': typeof AuthenticatedFreeFireRoute
   '/pay': typeof AuthenticatedPayRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/_authenticated/carrito': typeof AuthenticatedCarritoRoute
   '/_authenticated/compras': typeof AuthenticatedComprasRoute
   '/_authenticated/finance': typeof AuthenticatedFinanceRoute
+  '/_authenticated/free-fire': typeof AuthenticatedFreeFireRoute
   '/_authenticated/pay': typeof AuthenticatedPayRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/points': typeof AuthenticatedPointsRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/compras'
     | '/finance'
+    | '/free-fire'
     | '/pay'
     | '/perfil'
     | '/points'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/compras'
     | '/finance'
+    | '/free-fire'
     | '/pay'
     | '/perfil'
     | '/points'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/_authenticated/carrito'
     | '/_authenticated/compras'
     | '/_authenticated/finance'
+    | '/_authenticated/free-fire'
     | '/_authenticated/pay'
     | '/_authenticated/perfil'
     | '/_authenticated/points'
@@ -363,6 +375,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFinanceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/free-fire': {
+      id: '/_authenticated/free-fire'
+      path: '/free-fire'
+      fullPath: '/free-fire'
+      preLoaderRoute: typeof AuthenticatedFreeFireRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pay': {
       id: '/_authenticated/pay'
       path: '/pay'
@@ -409,6 +428,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCarritoRoute: typeof AuthenticatedCarritoRoute
   AuthenticatedComprasRoute: typeof AuthenticatedComprasRoute
   AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRoute
+  AuthenticatedFreeFireRoute: typeof AuthenticatedFreeFireRoute
   AuthenticatedPayRoute: typeof AuthenticatedPayRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedPointsRoute: typeof AuthenticatedPointsRoute
@@ -423,6 +443,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCarritoRoute: AuthenticatedCarritoRoute,
   AuthenticatedComprasRoute: AuthenticatedComprasRoute,
   AuthenticatedFinanceRoute: AuthenticatedFinanceRoute,
+  AuthenticatedFreeFireRoute: AuthenticatedFreeFireRoute,
   AuthenticatedPayRoute: AuthenticatedPayRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedPointsRoute: AuthenticatedPointsRoute,

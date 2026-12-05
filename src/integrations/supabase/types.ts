@@ -25,7 +25,7 @@ export type Database = {
         Insert: {
           id?: string
           product_id: string
-          quantity: number
+          quantity?: number
           user_id: string
         }
         Update: {
@@ -76,42 +76,103 @@ export type Database = {
         }
         Relationships: []
       }
+      commerce_checkout_keys: {
+        Row: {
+          checkout_key: string
+          created_at: string
+          identity_hash: string
+          order_id: string
+          request_hash: string
+          request_snapshot: NonNullable<Json>
+          request_version: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checkout_key: string
+          created_at?: string
+          identity_hash: string
+          order_id: string
+          request_hash: string
+          request_snapshot: NonNullable<Json>
+          request_version?: number
+          user_id: string
+        }
+        Update: {
+          checkout_key?: string
+          created_at?: string
+          identity_hash?: string
+          order_id?: string
+          request_hash?: string
+          request_snapshot?: NonNullable<Json>
+          request_version?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commerce_checkout_keys_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commerce_checkout_keys_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_audit_log: {
         Row: {
           action: string
           actor_id: string | null
+          amount: number | null
           created_at: string
           customer_id: string | null
           database_role: string
           id: string
+          kind: string
           new_data: Json | null
+          note: string
           old_data: Json | null
           record_id: string
+          status: string
           table_name: string
         }
         ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
+          amount?: number | null
           created_at?: string
           customer_id?: string | null
-          database_role: string
+          database_role?: string
           id?: string
+          kind?: string
           new_data?: Json | null
+          note?: string
           old_data?: Json | null
           record_id: string
+          status?: string
           table_name: string
         }
         Update: {
           action?: string
           actor_id?: string | null
+          amount?: number | null
           created_at?: string
           customer_id?: string | null
           database_role?: string
           id?: string
+          kind?: string
           new_data?: Json | null
+          note?: string
           old_data?: Json | null
           record_id?: string
+          status?: string
           table_name?: string
         }
         Relationships: [
@@ -127,32 +188,35 @@ export type Database = {
       finance_customers: {
         Row: {
           created_at: string
+          customer_code: string | null
           id: string
           profile_id: string
-          referral_code: string
+          referral_code: string | null
           status: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          customer_code?: string | null
           id?: string
           profile_id: string
-          referral_code?: string
+          referral_code?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          customer_code?: string | null
           id?: string
           profile_id?: string
-          referral_code?: string
+          referral_code?: string | null
           status?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "finance_customers_profile_id_fkey"
+            foreignKeyName: "finance_customers_profile_id_profiles_fkey"
             columns: ["profile_id"]
             isOneToOne: true
             referencedRelation: "profiles"
@@ -187,7 +251,8 @@ export type Database = {
       }
       finance_operations: {
         Row: {
-          actor_id: string
+          actor_id: string | null
+          completed_at: string | null
           created_at: string
           customer_id: string
           id: string
@@ -202,7 +267,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          actor_id: string
+          actor_id?: string | null
+          completed_at?: string | null
           created_at?: string
           customer_id: string
           id?: string
@@ -211,12 +277,13 @@ export type Database = {
           module: string
           operation_type: string
           order_id?: string | null
-          reason: string
+          reason?: string
           status?: string
           updated_at?: string
         }
         Update: {
-          actor_id?: string
+          actor_id?: string | null
+          completed_at?: string | null
           created_at?: string
           customer_id?: string
           id?: string
@@ -231,62 +298,56 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "finance_operations_actor_id_fkey"
-            columns: ["actor_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "finance_operations_customer_id_fkey"
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "finance_customers"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "finance_operations_module_fkey"
-            columns: ["module"]
-            isOneToOne: false
-            referencedRelation: "finance_modules"
-            referencedColumns: ["code"]
-          },
-          {
-            foreignKeyName: "finance_operations_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
         ]
       }
       finance_pay_accounts: {
         Row: {
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
-          credit_limit: number | null
+          credit_limit: number
+          credit_used: number
           currency: string
           customer_id: string
           id: string
           status: string
+          suspended_until: string | null
+          tier: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
-          credit_limit?: number | null
-          currency: string
+          credit_limit?: number
+          credit_used?: number
+          currency?: string
           customer_id: string
           id?: string
           status?: string
+          suspended_until?: string | null
+          tier?: string
           updated_at?: string
         }
         Update: {
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
-          credit_limit?: number | null
+          credit_limit?: number
+          credit_used?: number
           currency?: string
           customer_id?: string
           id?: string
           status?: string
+          suspended_until?: string | null
+          tier?: string
           updated_at?: string
         }
         Relationships: [
@@ -301,143 +362,153 @@ export type Database = {
       }
       finance_pay_installments: {
         Row: {
+          account_id: string
           amount: number
           created_at: string
-          customer_id: string
-          due_at: string
+          customer_id: string | null
+          due_at: string | null
           id: string
           installment_number: number
-          module: string
+          paid_at: string | null
           payment_operation_id: string | null
-          plan_id: string
+          plan_id: string | null
           status: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          account_id: string
           amount: number
           created_at?: string
-          customer_id: string
-          due_at: string
+          customer_id?: string | null
+          due_at?: string | null
           id?: string
-          installment_number: number
-          module?: string
+          installment_number?: number
+          paid_at?: string | null
           payment_operation_id?: string | null
-          plan_id: string
+          plan_id?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
+          account_id?: string
           amount?: number
           created_at?: string
-          customer_id?: string
-          due_at?: string
+          customer_id?: string | null
+          due_at?: string | null
           id?: string
           installment_number?: number
-          module?: string
+          paid_at?: string | null
           payment_operation_id?: string | null
-          plan_id?: string
+          plan_id?: string | null
           status?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "finance_pay_installments_customer_id_fkey"
-            columns: ["customer_id"]
+            foreignKeyName: "finance_pay_installments_account_id_fkey"
+            columns: ["account_id"]
             isOneToOne: false
-            referencedRelation: "finance_customers"
+            referencedRelation: "finance_pay_accounts"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "finance_pay_installments_payment_operation_id_customer_id__fkey"
-            columns: ["payment_operation_id", "customer_id", "module"]
-            isOneToOne: false
-            referencedRelation: "finance_operations"
-            referencedColumns: ["id", "customer_id", "module"]
-          },
-          {
-            foreignKeyName: "finance_pay_installments_plan_id_customer_id_fkey"
-            columns: ["plan_id", "customer_id"]
+            foreignKeyName: "finance_pay_installments_plan_id_fkey"
+            columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "finance_pay_plans"
-            referencedColumns: ["id", "customer_id"]
+            referencedColumns: ["id"]
           },
         ]
       }
       finance_pay_plans: {
         Row: {
-          account_id: string
+          account_id: string | null
+          code: string
+          config: NonNullable<Json>
           created_at: string
           currency: string
-          customer_id: string
+          customer_id: string | null
+          enabled: boolean
           id: string
-          module: string
-          operation_id: string
-          principal: number
-          request_id: string
+          name: string
+          operation_id: string | null
+          principal: number | null
+          request_id: string | null
           status: string
           terms_version: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          code: string
+          config?: NonNullable<Json>
+          created_at?: string
+          currency?: string
+          customer_id?: string | null
+          enabled?: boolean
+          id?: string
+          name: string
+          operation_id?: string | null
+          principal?: number | null
+          request_id?: string | null
+          status?: string
+          terms_version?: string
+        }
+        Update: {
+          account_id?: string | null
+          code?: string
+          config?: NonNullable<Json>
+          created_at?: string
+          currency?: string
+          customer_id?: string | null
+          enabled?: boolean
+          id?: string
+          name?: string
+          operation_id?: string | null
+          principal?: number | null
+          request_id?: string | null
+          status?: string
+          terms_version?: string
+        }
+        Relationships: []
+      }
+      finance_pay_tiers: {
+        Row: {
+          code: string
+          created_at: string
+          enabled: boolean
+          max_credit_mxn: number
+          min_account_days: number
+          min_completed_orders: number
+          min_purchase_mxn: number
+          name: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          account_id: string
+          code: string
           created_at?: string
-          currency: string
-          customer_id: string
-          id?: string
-          module?: string
-          operation_id: string
-          principal: number
-          request_id: string
-          status?: string
-          terms_version: string
+          enabled?: boolean
+          max_credit_mxn?: number
+          min_account_days?: number
+          min_completed_orders?: number
+          min_purchase_mxn?: number
+          name: string
           updated_at?: string
         }
         Update: {
-          account_id?: string
+          code?: string
           created_at?: string
-          currency?: string
-          customer_id?: string
-          id?: string
-          module?: string
-          operation_id?: string
-          principal?: number
-          request_id?: string
-          status?: string
-          terms_version?: string
+          enabled?: boolean
+          max_credit_mxn?: number
+          min_account_days?: number
+          min_completed_orders?: number
+          min_purchase_mxn?: number
+          name?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "finance_pay_plans_account_id_customer_id_currency_fkey"
-            columns: ["account_id", "customer_id", "currency"]
-            isOneToOne: false
-            referencedRelation: "finance_pay_accounts"
-            referencedColumns: ["id", "customer_id", "currency"]
-          },
-          {
-            foreignKeyName: "finance_pay_plans_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "finance_customers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "finance_pay_plans_operation_id_customer_id_module_fkey"
-            columns: ["operation_id", "customer_id", "module"]
-            isOneToOne: false
-            referencedRelation: "finance_operations"
-            referencedColumns: ["id", "customer_id", "module"]
-          },
-          {
-            foreignKeyName: "finance_pay_plans_request_id_customer_id_module_fkey"
-            columns: ["request_id", "customer_id", "module"]
-            isOneToOne: false
-            referencedRelation: "finance_requests"
-            referencedColumns: ["id", "customer_id", "module"]
-          },
-        ]
+        Relationships: []
       }
       finance_points_movements: {
         Row: {
@@ -447,7 +518,10 @@ export type Database = {
           id: string
           module: string
           operation_id: string
+          operation_type: string
+          order_id: string | null
           points_delta: number
+          reason: string
           reverses_id: string | null
         }
         ComputedFields: never
@@ -458,7 +532,10 @@ export type Database = {
           id?: string
           module?: string
           operation_id: string
+          operation_type: string
+          order_id?: string | null
           points_delta: number
+          reason?: string
           reverses_id?: string | null
         }
         Update: {
@@ -468,7 +545,10 @@ export type Database = {
           id?: string
           module?: string
           operation_id?: string
+          operation_type?: string
+          order_id?: string | null
           points_delta?: number
+          reason?: string
           reverses_id?: string | null
         }
         Relationships: [
@@ -480,76 +560,62 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "finance_points_movements_operation_id_customer_id_module_fkey"
-            columns: ["operation_id", "customer_id", "module"]
-            isOneToOne: false
-            referencedRelation: "finance_operations"
-            referencedColumns: ["id", "customer_id", "module"]
-          },
-          {
-            foreignKeyName: "finance_points_movements_reverses_id_fkey"
-            columns: ["reverses_id"]
+            foreignKeyName: "finance_points_movements_operation_id_fkey"
+            columns: ["operation_id"]
             isOneToOne: true
-            referencedRelation: "finance_points_movements"
+            referencedRelation: "finance_operations"
             referencedColumns: ["id"]
           },
         ]
       }
       finance_referrals: {
         Row: {
+          completed_at: string | null
           created_at: string
-          customer_id: string
+          customer_id: string | null
           id: string
-          referral_code: string | null
-          referred_customer_id: string
-          reward_order_id: string | null
+          invited_customer_id: string | null
+          inviter_customer_id: string | null
+          referral_code: string
           reward_snapshot: NonNullable<Json>
           status: string
-          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          completed_at?: string | null
           created_at?: string
-          customer_id: string
+          customer_id?: string | null
           id?: string
-          referral_code?: string | null
-          referred_customer_id: string
-          reward_order_id?: string | null
+          invited_customer_id?: string | null
+          inviter_customer_id?: string | null
+          referral_code: string
           reward_snapshot?: NonNullable<Json>
           status?: string
-          updated_at?: string
         }
         Update: {
+          completed_at?: string | null
           created_at?: string
-          customer_id?: string
+          customer_id?: string | null
           id?: string
-          referral_code?: string | null
-          referred_customer_id?: string
-          reward_order_id?: string | null
+          invited_customer_id?: string | null
+          inviter_customer_id?: string | null
+          referral_code?: string
           reward_snapshot?: NonNullable<Json>
           status?: string
-          updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "finance_referrals_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "finance_customers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "finance_referrals_referred_customer_id_fkey"
-            columns: ["referred_customer_id"]
+            foreignKeyName: "finance_referrals_invited_customer_id_fkey"
+            columns: ["invited_customer_id"]
             isOneToOne: true
             referencedRelation: "finance_customers"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "finance_referrals_reward_order_id_fkey"
-            columns: ["reward_order_id"]
+            foreignKeyName: "finance_referrals_inviter_customer_id_fkey"
+            columns: ["inviter_customer_id"]
             isOneToOne: false
-            referencedRelation: "orders"
+            referencedRelation: "finance_customers"
             referencedColumns: ["id"]
           },
         ]
@@ -564,6 +630,7 @@ export type Database = {
           module: string
           operation_id: string | null
           request_type: string
+          requested_by: string | null
           resolution: string
           reviewed_at: string | null
           reviewed_by: string | null
@@ -580,6 +647,7 @@ export type Database = {
           module: string
           operation_id?: string | null
           request_type: string
+          requested_by?: string | null
           resolution?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -595,6 +663,7 @@ export type Database = {
           module?: string
           operation_id?: string | null
           request_type?: string
+          requested_by?: string | null
           resolution?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -609,60 +678,36 @@ export type Database = {
             referencedRelation: "finance_customers"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "finance_requests_module_fkey"
-            columns: ["module"]
-            isOneToOne: false
-            referencedRelation: "finance_modules"
-            referencedColumns: ["code"]
-          },
-          {
-            foreignKeyName: "finance_requests_operation_id_customer_id_module_fkey"
-            columns: ["operation_id", "customer_id", "module"]
-            isOneToOne: false
-            referencedRelation: "finance_operations"
-            referencedColumns: ["id", "customer_id", "module"]
-          },
-          {
-            foreignKeyName: "finance_requests_reviewed_by_fkey"
-            columns: ["reviewed_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
         ]
       }
       finance_trust_assessments: {
         Row: {
           created_at: string
-          criteria_version: string
           customer_id: string
           id: string
-          level_code: string | null
           module: string
-          operation_id: string
-          score: number | null
+          operation_id: string | null
+          result: NonNullable<Json>
+          status: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
-          criteria_version: string
           customer_id: string
           id?: string
-          level_code?: string | null
           module?: string
-          operation_id: string
-          score?: number | null
+          operation_id?: string | null
+          result?: NonNullable<Json>
+          status?: string
         }
         Update: {
           created_at?: string
-          criteria_version?: string
           customer_id?: string
           id?: string
-          level_code?: string | null
           module?: string
-          operation_id?: string
-          score?: number | null
+          operation_id?: string | null
+          result?: NonNullable<Json>
+          status?: string
         }
         Relationships: [
           {
@@ -671,13 +716,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "finance_customers"
             referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "finance_trust_assessments_operation_id_customer_id_module_fkey"
-            columns: ["operation_id", "customer_id", "module"]
-            isOneToOne: false
-            referencedRelation: "finance_operations"
-            referencedColumns: ["id", "customer_id", "module"]
           },
         ]
       }
@@ -688,17 +726,15 @@ export type Database = {
           currency: string
           customer_id: string
           id: string
-          status: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           bucket: string
           created_at?: string
-          currency: string
+          currency?: string
           customer_id: string
           id?: string
-          status?: string
           updated_at?: string
         }
         Update: {
@@ -707,7 +743,6 @@ export type Database = {
           currency?: string
           customer_id?: string
           id?: string
-          status?: string
           updated_at?: string
         }
         Relationships: [
@@ -754,11 +789,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "finance_wallet_movements_account_id_customer_id_fkey"
-            columns: ["account_id", "customer_id"]
+            foreignKeyName: "finance_wallet_movements_account_id_fkey"
+            columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "finance_wallet_accounts"
-            referencedColumns: ["id", "customer_id"]
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "finance_wallet_movements_customer_id_fkey"
@@ -768,17 +803,49 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "finance_wallet_movements_operation_id_customer_id_module_fkey"
-            columns: ["operation_id", "customer_id", "module"]
-            isOneToOne: false
-            referencedRelation: "finance_operations"
-            referencedColumns: ["id", "customer_id", "module"]
-          },
-          {
-            foreignKeyName: "finance_wallet_movements_reverses_id_fkey"
-            columns: ["reverses_id"]
+            foreignKeyName: "finance_wallet_movements_operation_id_fkey"
+            columns: ["operation_id"]
             isOneToOne: true
-            referencedRelation: "finance_wallet_movements"
+            referencedRelation: "finance_operations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      free_fire_verifications: {
+        Row: {
+          context: string
+          created_at: string
+          id: string
+          nickname: string
+          region: string
+          uid: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          context?: string
+          created_at?: string
+          id?: string
+          nickname: string
+          region: string
+          uid: string
+          user_id: string
+        }
+        Update: {
+          context?: string
+          created_at?: string
+          id?: string
+          nickname?: string
+          region?: string
+          uid?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "free_fire_verifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -789,6 +856,8 @@ export type Database = {
           created_at: string
           id: string
           order_id: string
+          previous_status: Database["public"]["Enums"]["order_status"] | null
+          reason: string | null
           status: Database["public"]["Enums"]["order_status"]
         }
         ComputedFields: never
@@ -797,6 +866,8 @@ export type Database = {
           created_at?: string
           id?: string
           order_id: string
+          previous_status?: Database["public"]["Enums"]["order_status"] | null
+          reason?: string | null
           status: Database["public"]["Enums"]["order_status"]
         }
         Update: {
@@ -804,6 +875,8 @@ export type Database = {
           created_at?: string
           id?: string
           order_id?: string
+          previous_status?: Database["public"]["Enums"]["order_status"] | null
+          reason?: string | null
           status?: Database["public"]["Enums"]["order_status"]
         }
         Relationships: [
@@ -823,6 +896,79 @@ export type Database = {
           },
         ]
       }
+      order_external_refunds: {
+        Row: {
+          actor_id: string
+          amount_currency: number
+          amount_mxn: number
+          created_at: string
+          currency: string
+          evidence_hash: string | null
+          evidence_path: string | null
+          exchange_rate: number
+          id: string
+          idempotency_key: string
+          order_id: string
+          previous_status: string | null
+          reason: string
+          reference: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          amount_currency: number
+          amount_mxn: number
+          created_at?: string
+          currency: string
+          evidence_hash?: string | null
+          evidence_path?: string | null
+          exchange_rate: number
+          id?: string
+          idempotency_key: string
+          order_id: string
+          previous_status?: string | null
+          reason?: string
+          reference?: string | null
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string
+          amount_currency?: number
+          amount_mxn?: number
+          created_at?: string
+          currency?: string
+          evidence_hash?: string | null
+          evidence_path?: string | null
+          exchange_rate?: number
+          id?: string
+          idempotency_key?: string
+          order_id?: string
+          previous_status?: string | null
+          reason?: string
+          reference?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_external_refunds_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_external_refunds_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           id: string
@@ -831,6 +977,7 @@ export type Database = {
           product_name: string
           quantity: number
           unit_price: number
+          unit_price_mxn_snapshot: number | null
         }
         ComputedFields: never
         Insert: {
@@ -840,6 +987,7 @@ export type Database = {
           product_name: string
           quantity: number
           unit_price: number
+          unit_price_mxn_snapshot?: number | null
         }
         Update: {
           id?: string
@@ -848,6 +996,7 @@ export type Database = {
           product_name?: string
           quantity?: number
           unit_price?: number
+          unit_price_mxn_snapshot?: number | null
         }
         Relationships: [
           {
@@ -866,18 +1015,88 @@ export type Database = {
           },
         ]
       }
+      order_payment_attempts: {
+        Row: {
+          actor_id: string
+          attempt_kind: string
+          created_at: string
+          evidence_hash: string | null
+          id: string
+          order_id: string
+          outcome: string
+          receipt_storage_path: string | null
+          reference: string | null
+          rejection_reason: string | null
+          related_attempt_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          attempt_kind: string
+          created_at?: string
+          evidence_hash?: string | null
+          id?: string
+          order_id: string
+          outcome: string
+          receipt_storage_path?: string | null
+          reference?: string | null
+          rejection_reason?: string | null
+          related_attempt_id?: string | null
+        }
+        Update: {
+          actor_id?: string
+          attempt_kind?: string
+          created_at?: string
+          evidence_hash?: string | null
+          id?: string
+          order_id?: string
+          outcome?: string
+          receipt_storage_path?: string | null
+          reference?: string | null
+          rejection_reason?: string | null
+          related_attempt_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_payment_attempts_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_payment_attempts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_payment_attempts_related_attempt_id_fkey"
+            columns: ["related_attempt_id"]
+            isOneToOne: false
+            referencedRelation: "order_payment_attempts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string
           currency: string
+          exchange_rate: number | null
+          external_payment_status: string | null
           free_fire_id: string
           id: string
           order_number: number
           payment_instructions: string
           payment_method: string
           payment_method_id: string | null
+          payment_method_snapshot: Json | null
           payment_reference: string
           payment_rejection: string
+          pending_total: number | null
+          pending_total_mxn: number | null
           points_discount_currency: number
           points_discount_mxn: number
           points_redeemed: number
@@ -885,6 +1104,7 @@ export type Database = {
           receipt_path: string
           status: Database["public"]["Enums"]["order_status"]
           total: number
+          total_mxn_snapshot: number | null
           user_id: string
           wallet_promotional: number
           wallet_recharged: number
@@ -893,14 +1113,19 @@ export type Database = {
         Insert: {
           created_at?: string
           currency: string
+          exchange_rate?: number | null
+          external_payment_status?: string | null
           free_fire_id: string
           id?: string
           order_number?: never
           payment_instructions?: string
           payment_method: string
           payment_method_id?: string | null
+          payment_method_snapshot?: Json | null
           payment_reference?: string
           payment_rejection?: string
+          pending_total?: number | null
+          pending_total_mxn?: number | null
           points_discount_currency?: number
           points_discount_mxn?: number
           points_redeemed?: number
@@ -908,6 +1133,7 @@ export type Database = {
           receipt_path?: string
           status?: Database["public"]["Enums"]["order_status"]
           total: number
+          total_mxn_snapshot?: number | null
           user_id: string
           wallet_promotional?: number
           wallet_recharged?: number
@@ -915,14 +1141,19 @@ export type Database = {
         Update: {
           created_at?: string
           currency?: string
+          exchange_rate?: number | null
+          external_payment_status?: string | null
           free_fire_id?: string
           id?: string
           order_number?: never
           payment_instructions?: string
           payment_method?: string
           payment_method_id?: string | null
+          payment_method_snapshot?: Json | null
           payment_reference?: string
           payment_rejection?: string
+          pending_total?: number | null
+          pending_total_mxn?: number | null
           points_discount_currency?: number
           points_discount_mxn?: number
           points_redeemed?: number
@@ -930,6 +1161,7 @@ export type Database = {
           receipt_path?: string
           status?: Database["public"]["Enums"]["order_status"]
           total?: number
+          total_mxn_snapshot?: number | null
           user_id?: string
           wallet_promotional?: number
           wallet_recharged?: number
@@ -954,33 +1186,117 @@ export type Database = {
       payment_methods: {
         Row: {
           active: boolean
+          archived_at: string | null
+          description: string
           id: string
           instructions: string
           message: string
           name: string
           receiving_details: string
+          scope: string
           slug: string
+          sort_order: number
+          supported_currencies: string[]
         }
         ComputedFields: never
         Insert: {
           active?: boolean
+          archived_at?: string | null
+          description?: string
           id?: string
           instructions?: string
           message?: string
           name: string
           receiving_details?: string
+          scope?: string
           slug: string
+          sort_order?: number
+          supported_currencies?: string[]
         }
         Update: {
           active?: boolean
+          archived_at?: string | null
+          description?: string
           id?: string
           instructions?: string
           message?: string
           name?: string
           receiving_details?: string
+          scope?: string
           slug?: string
+          sort_order?: number
+          supported_currencies?: string[]
         }
         Relationships: []
+      }
+      points_debts: {
+        Row: {
+          created_at: string
+          created_by: string
+          customer_id: string
+          id: string
+          order_id: string
+          points_owed: number
+          points_remaining: number
+          settled_at: string | null
+          source_reward_movement_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          customer_id: string
+          id?: string
+          order_id: string
+          points_owed: number
+          points_remaining: number
+          settled_at?: string | null
+          source_reward_movement_id: string
+          status: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          customer_id?: string
+          id?: string
+          order_id?: string
+          points_owed?: number
+          points_remaining?: number
+          settled_at?: string | null
+          source_reward_movement_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "points_debts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_debts_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "finance_customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_debts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_debts_source_reward_movement_id_fkey"
+            columns: ["source_reward_movement_id"]
+            isOneToOne: false
+            referencedRelation: "finance_points_movements"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -1042,6 +1358,9 @@ export type Database = {
           customer_code: string
           email: string
           free_fire_id: string
+          free_fire_nickname: string
+          free_fire_region: string
+          free_fire_verified_at: string | null
           full_name: string
           id: string
           phone: string
@@ -1053,6 +1372,9 @@ export type Database = {
           customer_code?: string
           email: string
           free_fire_id?: string
+          free_fire_nickname?: string
+          free_fire_region?: string
+          free_fire_verified_at?: string | null
           full_name?: string
           id: string
           phone?: string
@@ -1063,6 +1385,9 @@ export type Database = {
           customer_code?: string
           email?: string
           free_fire_id?: string
+          free_fire_nickname?: string
+          free_fire_region?: string
+          free_fire_verified_at?: string | null
           full_name?: string
           id?: string
           phone?: string
@@ -1124,13 +1449,49 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_archive_payment_method: {
+        Args: { _id: string }
+        Returns: undefined
+      }
+      admin_save_payment_method: {
+        Args: {
+          _active: boolean
+          _description: string
+          _id: string
+          _instructions: string
+          _message: string
+          _name: string
+          _receiving_details: string
+          _scope: string
+          _slug: string
+          _sort_order: number
+          _supported_currencies: string[]
+        }
+        Returns: string
+      }
+      admin_set_finance_module_enabled: {
+        Args: { _code: string; _enabled: boolean }
+        Returns: undefined
+      }
+      admin_set_payment_method_order: {
+        Args: { _id: string; _sort_order: number }
+        Returns: undefined
+      }
       bestselling_products: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1138,12 +1499,6 @@ export type Database = {
           units: number
         }[]
       }
-      checkout:
-        | { Args: { _currency: string; _ld: string }; Returns: string }
-        | {
-            Args: { _currency: string; _ld: string; _method: string }
-            Returns: string
-          }
       checkout_points: {
         Args: {
           _currency: string
@@ -1166,7 +1521,30 @@ export type Database = {
         }
         Returns: string
       }
+      commerce_checkout: {
+        Args: {
+          _currency: string
+          _key: string
+          _ld: string
+          _method: string
+          _points: number
+          _use_promo: boolean
+          _use_real: boolean
+        }
+        Returns: string
+      }
+      confirm_external_refund: {
+        Args: {
+          _evidence_hash: string
+          _evidence_path: string
+          _key: string
+          _order_id: string
+          _reference: string
+        }
+        Returns: undefined
+      }
       finance_can_read: { Args: { _customer: string }; Returns: boolean }
+      finance_ensure_customer: { Args: { _profile?: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1182,6 +1560,39 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      pay_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      pay_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      pay_record_payment: {
+        Args: { _installment: string; _reference: string }
+        Returns: boolean
+      }
+      pay_request_credit: {
+        Args: { _details?: Json; _idempotency_key: string }
+        Returns: string
+      }
+      pay_request_plan: {
+        Args: {
+          _details?: Json
+          _idempotency_key: string
+          _initial_payment: number
+          _plan_code: string
+          _principal: number
+        }
+        Returns: string
+      }
+      pay_review_request: {
+        Args: { _approve: boolean; _request: string; _resolution?: string }
+        Returns: string
+      }
+      pay_set_credit_limit: {
+        Args: {
+          _customer: string
+          _limit: number
+          _suspended?: boolean
+          _tier?: string
+        }
+        Returns: boolean
+      }
       points_adjust: {
         Args: {
           _customer: string
@@ -1193,16 +1604,8 @@ export type Database = {
       }
       points_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       points_balance: { Args: { _customer: string }; Returns: number }
-      points_compensate: {
-        Args: { _actor: string; _movement: string; _reason: string }
-        Returns: undefined
-      }
       points_config: { Args: Record<PropertyKey, never>; Returns: Json }
       points_debt: { Args: { _customer: string }; Returns: number }
-      points_expire: {
-        Args: { _actor: string; _customer: string }
-        Returns: undefined
-      }
       points_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       points_process_order: {
         Args: { _actor: string; _order: string }
@@ -1236,29 +1639,33 @@ export type Database = {
         }
         Returns: string
       }
-      pay_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
-      pay_overview: { Args: Record<PropertyKey, never>; Returns: Json }
-      pay_record_payment: { Args: { _installment: string; _reference: string }; Returns: boolean }
-      pay_request_credit: { Args: { _details?: Json; _idempotency_key: string }; Returns: string }
-      pay_request_plan: { Args: { _details?: Json; _idempotency_key: string; _initial_payment: number; _plan_code: string; _principal: number }; Returns: string }
-      pay_review_request: { Args: { _approve: boolean; _request: string; _resolution?: string }; Returns: string }
-      pay_set_credit_limit: { Args: { _customer: string; _limit: number; _suspended?: boolean; _tier?: string }; Returns: boolean }
+      reject_external_refund: {
+        Args: { _key: string; _order_id: string; _reason: string }
+        Returns: undefined
+      }
       reject_payment: {
         Args: { _order_id: string; _reason: string }
         Returns: undefined
       }
-      report_payment:
-        | {
-            Args: { _order_id: string; _reference: string }
-            Returns: undefined
-          }
-        | {
-            Args: { _order_id: string; _receipt: string; _reference: string }
-            Returns: undefined
-          }
+      report_payment: {
+        Args: { _order_id: string; _receipt: string; _reference: string }
+        Returns: undefined
+      }
+      request_external_refund: {
+        Args: { _key: string; _order_id: string; _reason: string }
+        Returns: undefined
+      }
       set_order_status: {
         Args: {
           _order_id: string
+          _status: Database["public"]["Enums"]["order_status"]
+        }
+        Returns: undefined
+      }
+      set_order_status_with_reason: {
+        Args: {
+          _order_id: string
+          _reason: string
           _status: Database["public"]["Enums"]["order_status"]
         }
         Returns: undefined
@@ -1299,6 +1706,10 @@ export type Database = {
           _reference: string
         }
         Returns: string
+      }
+      wallet_reverse_order: {
+        Args: { _order: string; _reason: string }
+        Returns: undefined
       }
       wallet_review_recharge: {
         Args: { _approve: boolean; _request: string; _resolution: string }

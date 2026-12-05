@@ -8,6 +8,7 @@
     {"path":"/carrito","title":"Carrito"},
     {"path":"/compras","title":"Mis compras"},
     {"path":"/perfil","title":"Mi perfil"},
+    {"path":"/free-fire","title":"Consulta Free Fire"},
     {"path":"/soporte","title":"Soporte"},
     {"path":"/mantenimiento","title":"Mantenimiento"},
     {"path":"/points","title":"Puntos"},

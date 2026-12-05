@@ -1,8 +1,9 @@
 import { z } from 'zod';
 export const currencies=z.enum(['MXN','USD']);export type Currency=z.infer<typeof currencies>;
 export const statuses=['Pendiente de pago','Pago en revisión','Pago confirmado','En proceso','Completado','Cancelado'] as const;
-export const profileSchema=z.object({username:z.string().trim().min(2).max(40),free_fire_id:z.string().regex(/^$|^[0-9]{5,20}$/)});
-export const checkoutSchema=z.object({currency:currencies,ld:z.string().regex(/^[0-9]{5,20}$/),method:z.uuid().nullable(),points:z.number().int().min(0).max(100000000).optional(),key:z.string().min(8).max(100).optional(),use_real:z.boolean().optional(),use_promo:z.boolean().optional()});
+export const freeFireRegions=z.enum(['br','sg','ind']);export type FreeFireRegion=z.infer<typeof freeFireRegions>;
+export const profileSchema=z.object({username:z.string().trim().min(2).max(40),free_fire_id:z.string().regex(/^$|^[0-9]{5,15}$/)});
+export const checkoutSchema=z.object({currency:currencies,ld:z.string().regex(/^[0-9]{5,15}$/),region:freeFireRegions.optional(),method:z.uuid().nullable(),points:z.number().int().min(0).max(100000000).optional(),key:z.string().min(8).max(100).optional(),use_real:z.boolean().optional(),use_promo:z.boolean().optional()});
 export const productSchema=z.object({id:z.uuid(),name:z.string().trim().min(2).max(120),category_id:z.uuid(),description:z.string().max(2000),image_url:z.string().max(2000).refine(s=>s===''||s.startsWith('products/')||s.startsWith('/site-assets/')||s.startsWith('https://')),price_mxn:z.number().finite().min(0).max(9999999999),price_usd:z.number().finite().min(0).max(9999999999).nullable(),active:z.boolean(),available:z.boolean(),featured:z.boolean(),on_sale:z.boolean()});
 export const categorySchema=z.object({id:z.uuid(),name:z.string().trim().min(2).max(80),slug:z.string().regex(/^[a-z0-9-]+$/).max(80),active:z.boolean(),sort_order:z.number().int()});
 export const methodSchema=z.object({id:z.uuid(),name:z.string().min(2).max(80),slug:z.string().regex(/^[a-z0-9-]+$/),active:z.boolean(),instructions:z.string().max(4000),receiving_details:z.string().max(2000),message:z.string().max(1000)}).refine(m=>!m.active||(m.instructions.trim().length>0&&m.receiving_details.trim().length>0),'Completa instrucciones y datos de recepción antes de activar');
