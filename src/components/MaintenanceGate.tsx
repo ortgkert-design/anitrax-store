@@ -13,7 +13,7 @@ import { Wrench } from 'lucide-react';
 
 export function MaintenanceGate({ children }: { children: ReactNode }) {
   const { user } = useStore();
-  const { data, isFetching, error, refetch } = useQuery({ ...maintenanceOptions, queryKey: ['maintenance', user?.id ?? 'public'] });
+  const { data, isFetching, error, refetch } = useQuery({ ...maintenanceOptions, queryKey: ['maintenance', user?.id ?? 'public'], placeholderData: previous => previous });
   const [login, setLogin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
