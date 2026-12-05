@@ -72,8 +72,7 @@ function FreeFirePage() {
           group.matches(productSearchValue(product, data.categories)),
         )
         .map((product) => product.id),
-    }))
-    .filter((group) => group.productIds.length > 0);
+    }));
 
   return (
     <>
