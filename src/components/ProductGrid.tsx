@@ -1,19 +1,32 @@
 import { useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, PackageOpen, ShoppingCart, Tag } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  Check,
+  PackageOpen,
+  ShoppingCart,
+  Sparkles,
+  Tag,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { catalogOptions } from "@/lib/store-queries";
+import { catalogOptions, accountOptions } from "@/lib/store-queries";
 import { changeCart, getAccount } from "@/lib/store.functions";
-import { priceFor, money } from "@/lib/commerce";
+import { money, priceFor } from "@/lib/commerce";
 import {
   platformForCategorySlug,
   productCategoryName,
   productMatchesCategory,
 } from "@/lib/catalog-taxonomy";
 import { useStore } from "./StoreProvider";
+
+type CartCache = {
+  cart: Array<{ product_id: string; quantity: number; [key: string]: unknown }>;
+  [key: string]: unknown;
+};
 
 export function ProductGrid({
   category = "todo",
@@ -30,6 +43,7 @@ export function ProductGrid({
 }) {
   const { data } = useSuspenseQuery(catalogOptions);
   const { user, currency } = useStore();
+  const accountQuery = useQuery({ ...accountOptions, enabled: Boolean(user) });
   const add = useServerFn(changeCart);
   const account = useServerFn(getAccount);
   const qc = useQueryClient();
@@ -44,7 +58,8 @@ export function ProductGrid({
       (!sale || p.on_sale) &&
       (!bestSeller || data.bestsellers.some((b) => b.product_id === p.id)),
   );
-  if (!rows.length)
+
+  if (!rows.length) {
     return (
       <div className="catalog-empty-state">
         <PackageOpen aria-hidden="true" />
@@ -57,8 +72,10 @@ export function ProductGrid({
         </p>
       </div>
     );
+  }
+
   return (
-    <div className="commerce-products grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="commerce-products product-grid">
       {rows.map((p) => {
         const price = priceFor(p, currency, data.settings?.mxn_per_usd ?? null);
         const productCategory = productCategoryName(p, data.categories);
@@ -66,23 +83,24 @@ export function ProductGrid({
         const platform = platformForCategorySlug(categorySlug);
         const CategoryIcon = platform?.icon ?? PackageOpen;
         const isAvailable = p.available !== false;
+        const cachedCart = accountQuery.data?.cart ?? [];
+        const cachedItem = cachedCart.find((item) => item.product_id === p.id);
+        const inCart = cachedItem?.quantity ?? 0;
+
         return (
-          <article
-            key={p.id}
-            className="product-card flex min-w-0 flex-col rounded-lg border border-border bg-card p-3"
-          >
+          <article key={p.id} className="product-card product-card--premium">
             <div className="product-card__media">
               <span className="product-card__category">
                 <Tag aria-hidden="true" />
                 {productCategory}
               </span>
+              {p.on_sale && (
+                <span className="product-card__sale">
+                  <Sparkles aria-hidden="true" /> Oferta
+                </span>
+              )}
               {p.image_url ? (
-                <img
-                  src={p.image_url}
-                  alt={p.name}
-                  className="h-full w-full object-contain"
-                  loading="lazy"
-                />
+                <img src={p.image_url} alt={p.name} loading="lazy" />
               ) : (
                 <div className="product-card__fallback">
                   <CategoryIcon aria-hidden="true" />
@@ -91,50 +109,94 @@ export function ProductGrid({
               )}
             </div>
             <div className="product-card__body">
-              <h3 className="font-heading text-base font-bold leading-tight">{p.name}</h3>
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                {p.description || "Producto digital con entrega rápida."}
-              </p>
-              <div className="product-card__price">
-                <strong>{money(price, currency)}</strong>
-                {p.on_sale && <span>Oferta</span>}
+              <div className="product-card__identity">
+                <span className="product-card__platform">
+                  {platform?.name ?? "Producto digital"}
+                </span>
+                <span className="product-card__delivery">Entrega digital</span>
               </div>
-              <p
-                className={`product-card__availability ${isAvailable ? "product-card__availability--available" : "product-card__availability--empty"}`}
-              >
-                <BadgeCheck aria-hidden="true" />
-                {isAvailable ? "Stock disponible" : "Agotado"}
+              <h3>{p.name}</h3>
+              <p className="product-card__description">
+                {p.description || "Producto digital con entrega rápida y validación segura."}
               </p>
+              <div className="product-card__footer">
+                <div className="product-card__price">
+                  <strong>{money(price, currency)}</strong>
+                  {p.on_sale && <span>Precio especial</span>}
+                </div>
+                <p
+                  className={`product-card__availability ${isAvailable ? "product-card__availability--available" : "product-card__availability--empty"}`}
+                >
+                  <BadgeCheck aria-hidden="true" />
+                  {isAvailable ? "Stock disponible" : "Agotado"}
+                </p>
+              </div>
             </div>
             {user ? (
               <Button
                 size="sm"
-                className="mt-3 w-full"
+                className="product-card__cta"
                 disabled={busy === p.id || !isAvailable || price === null}
                 onClick={async () => {
                   setBusy(p.id);
+                  const previous = qc.getQueryData<CartCache>(["account"]);
                   try {
-                    const a = await account();
-                    const old = a.cart.find((c) => c.product_id === p.id);
-                    await add({
-                      data: { product_id: p.id, quantity: Math.min(99, (old?.quantity ?? 0) + 1) },
+                    let old = cachedItem;
+                    if (!old && !accountQuery.data) {
+                      const current = await account();
+                      old = current.cart.find((item) => item.product_id === p.id);
+                    }
+                    const quantity = Math.min(99, (old?.quantity ?? 0) + 1);
+                    qc.setQueryData<CartCache | undefined>(["account"], (current) => {
+                      if (!current) return current;
+                      const exists = current.cart.some((item) => item.product_id === p.id);
+                      return {
+                        ...current,
+                        cart: exists
+                          ? current.cart.map((item) =>
+                              item.product_id === p.id ? { ...item, quantity } : item,
+                            )
+                          : [
+                              ...current.cart,
+                              {
+                                id: `optimistic-${p.id}`,
+                                user_id: user.id,
+                                product_id: p.id,
+                                quantity,
+                                products: p,
+                              },
+                            ],
+                      };
                     });
-                    await qc.invalidateQueries({ queryKey: ["account"] });
-                    toast.success("Añadido al carrito");
+                    await add({ data: { product_id: p.id, quantity } });
+                    void qc.invalidateQueries({ queryKey: ["account"] });
+                    toast.success(
+                      quantity > 1 ? `Cantidad actualizada: ${quantity}` : "Añadido al carrito",
+                    );
                   } catch (e) {
+                    qc.setQueryData(["account"], previous);
                     toast.error(e instanceof Error ? e.message : "No se pudo añadir");
                   } finally {
                     setBusy("");
                   }
                 }}
               >
-                <ShoppingCart />
-                Comprar
+                {busy === p.id ? (
+                  "Añadiendo…"
+                ) : inCart > 0 ? (
+                  <>
+                    <Check aria-hidden="true" /> En carrito ({inCart})
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart aria-hidden="true" /> Añadir al carrito
+                  </>
+                )}
               </Button>
             ) : (
-              <Button asChild size="sm" variant="outline" className="mt-3 w-full">
+              <Button asChild size="sm" variant="outline" className="product-card__cta">
                 <Link to="/auth" search={{ mode: "login", redirect: "/catalogo" }}>
-                  Comprar
+                  Iniciar sesión <ArrowUpRight aria-hidden="true" />
                 </Link>
               </Button>
             )}

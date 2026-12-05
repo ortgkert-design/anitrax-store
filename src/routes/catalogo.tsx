@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ProductGrid } from "@/components/ProductGrid";
 import { CatalogPlatformCards } from "@/components/CatalogPlatformCards";
+import { ProductGrid } from "@/components/ProductGrid";
 import { catalogOptions } from "@/lib/store-queries";
-import { catalogPlatforms } from "@/lib/catalog-taxonomy";
+import { catalogPlatforms, platformForCategorySlug } from "@/lib/catalog-taxonomy";
 import { seo } from "@/lib/commerce";
 import capturedCSS from "../styles/pages/catalogo.css?raw";
 import catalogShellCSS from "../styles/pages/catalogo-shell.css?raw";
@@ -30,15 +30,26 @@ function Catalog() {
   const [category, setCategory] = useState(cat);
   const [query, setQuery] = useState("");
   const { data } = useSuspenseQuery(catalogOptions);
-  const activePlatform = useMemo(
-    () => catalogPlatforms.find((platform) => platform.slug === category),
+  const selectedPlatform = useMemo(
+    () =>
+      catalogPlatforms.find(
+        (platform) =>
+          platform.slug === category ||
+          platform.subcategories.some((subcategory) => subcategory.slug === category),
+      ) ?? platformForCategorySlug(category),
     [category],
   );
+  const selectedSubcategory = selectedPlatform?.subcategories.find(
+    (subcategory) => subcategory.slug === category,
+  );
   const selectedCategory = data.categories.find((item) => item.slug === category);
-  const sectionTitle = activePlatform?.name ?? selectedCategory?.name ?? "Todo el catálogo";
+  const sectionTitle =
+    selectedSubcategory?.name ?? selectedPlatform?.name ?? selectedCategory?.name ?? "Catálogo";
+  const isHub = category === "todo";
 
   useEffect(() => {
     setCategory(cat);
+    setQuery("");
   }, [cat]);
 
   const selectCategory = (next: string) => {
@@ -53,122 +64,116 @@ function Catalog() {
         {catalogShellCSS}
       </style>
       <main className="store-page catalog-page">
-        <header className="catalog-hero">
+        <header className={`catalog-hero ${!isHub ? "catalog-hero--detail" : ""}`}>
           <div className="catalog-hero__copy">
             <span className="catalog-kicker">
-              <Sparkles aria-hidden="true" /> CATÁLOGO ANITRAX
+              <Sparkles aria-hidden="true" /> {isHub ? "CATÁLOGO ANITRAX" : "CATÁLOGO · SECCIÓN"}
             </span>
-            <h1 className="page-title">Todo tu entretenimiento, en un solo lugar.</h1>
+            <h1 className="page-title">{isHub ? "Elige dónde quieres comprar." : sectionTitle}</h1>
             <p>
-              Elige un juego o plataforma y encuentra sus productos con disponibilidad visible y
-              compra rápida.
+              {isHub
+                ? "Selecciona un juego o plataforma para ver únicamente sus productos, precios y disponibilidad."
+                : (selectedPlatform?.description ??
+                  "Productos digitales listos para consultar y comprar.")}
             </p>
           </div>
           <div className="catalog-hero__signal" aria-label="Catálogo protegido">
             <ShieldCheck aria-hidden="true" />
             <span>
               <strong>Catálogo protegido</strong>
-              <small>Productos y disponibilidad actualizados desde el backend.</small>
+              <small>Disponibilidad y precios cargados desde el backend.</small>
             </span>
           </div>
         </header>
 
-        <section aria-labelledby="platforms-title" className="catalog-platforms-section">
-          <div className="catalog-section-heading">
-            <div>
-              <span className="catalog-section-heading__eyebrow">EXPLORA POR</span>
-              <h2 id="platforms-title">Juegos y plataformas</h2>
+        {isHub ? (
+          <section
+            aria-labelledby="platforms-title"
+            className="catalog-platforms-section catalog-platforms-section--hub"
+          >
+            <div className="catalog-section-heading">
+              <div>
+                <span className="catalog-section-heading__eyebrow">EXPLORA POR</span>
+                <h2 id="platforms-title">Juegos y plataformas</h2>
+              </div>
+              <span className="catalog-section-heading__hint">
+                Entra a una sección para ver sus productos
+              </span>
             </div>
-            <span className="catalog-section-heading__hint">Más categorías próximamente</span>
-          </div>
-          <CatalogPlatformCards categories={data.categories} products={data.products} />
-        </section>
+            <CatalogPlatformCards categories={data.categories} products={data.products} />
+          </section>
+        ) : (
+          <section className="catalog-detail-nav" aria-label="Navegación del catálogo">
+            <Link to="/catalogo" search={{ cat: "todo" }} className="catalog-back-link">
+              <ArrowLeft aria-hidden="true" /> Volver a plataformas
+            </Link>
+            {selectedPlatform && (
+              <span className="catalog-detail-nav__current">
+                {selectedPlatform.name} <ArrowRight aria-hidden="true" /> {sectionTitle}
+              </span>
+            )}
+          </section>
+        )}
 
-        <section className="catalog-browser" aria-labelledby="products-title">
-          <div className="catalog-browser__topline">
-            <div>
-              <span className="catalog-section-heading__eyebrow">PRODUCTOS DISPONIBLES</span>
-              <h2 id="products-title">{sectionTitle}</h2>
+        {!isHub && (
+          <section
+            className="catalog-browser catalog-browser--detail"
+            aria-labelledby="products-title"
+          >
+            <div className="catalog-browser__topline">
+              <div>
+                <span className="catalog-section-heading__eyebrow">PRODUCTOS DE ESTA SECCIÓN</span>
+                <h2 id="products-title">{sectionTitle}</h2>
+              </div>
+              <span className="catalog-browser__result">Compra rápida y entrega digital</span>
             </div>
-            <span className="catalog-browser__result">
-              {data.products.filter((product) => product.active !== false).length} productos en
-              catálogo
-            </span>
-          </div>
 
-          <div className="catalog-filters" role="tablist" aria-label="Filtrar por plataforma">
-            <Button
-              role="tab"
-              aria-selected={category === "todo"}
-              variant={category === "todo" ? "default" : "outline"}
-              onClick={() => selectCategory("todo")}
-            >
-              Todo
-            </Button>
-            {catalogPlatforms.slice(0, 3).map((platform) => (
-              <Button
-                key={platform.slug}
-                role="tab"
-                aria-selected={category === platform.slug}
-                variant={category === platform.slug ? "default" : "outline"}
-                onClick={() => selectCategory(platform.slug)}
+            {selectedPlatform?.subcategories.length ? (
+              <div
+                className="catalog-subcategory-bar"
+                aria-label={`Apartados de ${selectedPlatform.name}`}
               >
-                {platform.name}
-              </Button>
-            ))}
-            {data.categories
-              .filter(
-                (item) =>
-                  !catalogPlatforms.some((platform) => platform.categorySlugs.includes(item.slug)),
-              )
-              .map((item) => (
-                <Button
-                  key={item.id}
-                  role="tab"
-                  aria-selected={category === item.slug}
-                  variant={category === item.slug ? "default" : "outline"}
-                  onClick={() => selectCategory(item.slug)}
-                >
-                  {item.name}
-                </Button>
-              ))}
-          </div>
-
-          {activePlatform?.subcategories.length ? (
-            <div
-              className="catalog-subcategory-bar"
-              aria-label={`Apartados de ${activePlatform.name}`}
-            >
-              <span className="catalog-subcategory-bar__label">Apartados</span>
-              {activePlatform.subcategories.map((subcategory) => (
+                <span className="catalog-subcategory-bar__label">Apartados</span>
                 <button
                   type="button"
-                  key={subcategory.slug}
-                  className={`catalog-subcategory ${category === subcategory.slug ? "catalog-subcategory--active" : ""}`}
-                  onClick={() => selectCategory(subcategory.slug)}
+                  className={`catalog-subcategory ${category === selectedPlatform.slug ? "catalog-subcategory--active" : ""}`}
+                  onClick={() => selectCategory(selectedPlatform.slug)}
                 >
-                  {subcategory.name}
+                  Todo {selectedPlatform.name}
                   <ArrowRight aria-hidden="true" />
                 </button>
-              ))}
-            </div>
-          ) : null}
+                {selectedPlatform.subcategories.map((subcategory) => (
+                  <button
+                    type="button"
+                    key={subcategory.slug}
+                    className={`catalog-subcategory ${category === subcategory.slug ? "catalog-subcategory--active" : ""}`}
+                    onClick={() => selectCategory(subcategory.slug)}
+                  >
+                    {subcategory.name}
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
 
-          <div className="catalog-search-row">
-            <div className="catalog-search">
-              <Search aria-hidden="true" />
-              <Input
-                aria-label="Buscar productos"
-                placeholder="Buscar productos…"
-                maxLength={120}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
+            <div className="catalog-search-row">
+              <div className="catalog-search">
+                <Search aria-hidden="true" />
+                <Input
+                  aria-label="Buscar productos"
+                  placeholder={`Buscar en ${sectionTitle}…`}
+                  maxLength={120}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <span className="catalog-search-row__note">
+                Solo se muestran productos de esta sección
+              </span>
             </div>
-            <span className="catalog-search-row__note">Stock visible por producto</span>
-          </div>
-          <ProductGrid category={category} query={query} />
-        </section>
+            <ProductGrid category={category} query={query} />
+          </section>
+        )}
       </main>
     </>
   );
