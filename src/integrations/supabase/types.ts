@@ -1236,6 +1236,13 @@ export type Database = {
         }
         Returns: string
       }
+      pay_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      pay_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      pay_record_payment: { Args: { _installment: string; _reference: string }; Returns: boolean }
+      pay_request_credit: { Args: { _details?: Json; _idempotency_key: string }; Returns: string }
+      pay_request_plan: { Args: { _details?: Json; _idempotency_key: string; _initial_payment: number; _plan_code: string; _principal: number }; Returns: string }
+      pay_review_request: { Args: { _approve: boolean; _request: string; _resolution?: string }; Returns: string }
+      pay_set_credit_limit: { Args: { _customer: string; _limit: number; _suspended?: boolean; _tier?: string }; Returns: boolean }
       reject_payment: {
         Args: { _order_id: string; _reason: string }
         Returns: undefined

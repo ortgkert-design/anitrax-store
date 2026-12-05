@@ -16,6 +16,7 @@ export const Route = createFileRoute('/_authenticated/finance')({
 const modules = [
   { code: 'points', name: 'POINTS', category: 'Puntos · Recompensas · Referidos', Icon: Coins },
   { code: 'wallet', name: 'WALLET', category: 'Saldo real · Saldo promocional', Icon: Wallet },
+  { code: 'pay', name: 'PAY', category: 'Planes · Crédito aprobado', Icon: CreditCard },
   { code: 'pay', name: 'PAY', category: 'Planes de pago · Crédito', Icon: CreditCard },
   { code: 'trust', name: 'TRUST', category: 'Niveles · Confianza', Icon: ShieldCheck },
 ] as const;
@@ -30,7 +31,8 @@ function Finance() {
   const points = modules[0];
   const wallet = modules[1];
   const walletOn = data.modules?.find(m => m.code === 'wallet')?.enabled === true;
-  const others = modules.slice(walletOn ? 2 : 1);
+  const payOn = data.modules?.find(m => m.code === 'pay')?.enabled === true;
+  const others = modules.filter(m => (m.code === 'wallet' ? false : m.code === 'pay' ? false : true));
   return <main className="store-page max-w-3xl">
     <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pb-4">
       <div className="flex min-w-0 items-center gap-3">
@@ -59,6 +61,9 @@ function Finance() {
         <wallet.Icon className="h-8 w-8 text-primary" />
         <div className="min-w-0"><h3 className="font-heading text-xl font-bold">{wallet.name}</h3><p className="truncate text-xs text-muted-foreground">{wallet.category}</p></div>
         <span className="flex items-center gap-1 text-sm font-semibold text-primary">Abrir<ArrowUpRight className="h-4 w-4" /></span>
+      </Link>}
+      {payOn && <Link to="/pay" className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-primary/60 bg-card p-4">
+        <CreditCard className="h-8 w-8 text-primary" /><div className="min-w-0"><h3 className="font-heading text-xl font-bold">PAY</h3><p className="truncate text-xs text-muted-foreground">Planes · Crédito aprobado</p></div><span className="flex items-center gap-1 text-sm font-semibold text-primary">Abrir<ArrowUpRight className="h-4 w-4" /></span>
       </Link>}
       <div className={walletOn ? 'mt-3 grid grid-cols-2 gap-2' : 'mt-3 grid grid-cols-3 gap-2'}>
         {others.map(({ code, name, Icon }) => <article key={code} className="rounded-lg border border-border bg-card p-3 text-center opacity-70">

@@ -1,0 +1,33 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { payOverviewSchema, payPlanRequestSchema, payRequestSchema } from './pay-schema';
+
+export const getPayOverview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const r = await context.supabase.rpc('pay_overview');
+  if (r.error) throw new Error(r.error.message);
+  return payOverviewSchema.parse(r.data);
+});
+export const requestPayCredit = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(v => payRequestSchema.parse(v)).handler(async ({ context, data }) => {
+    const r = await context.supabase.rpc('pay_request_credit', { _idempotency_key: data.idempotencyKey, _details: data.details as any });
+    if (r.error) throw new Error(r.error.message); return r.data;
+  });
+export const requestPayPlan = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(v => payPlanRequestSchema.parse(v)).handler(async ({ context, data }) => {
+    const r = await context.supabase.rpc('pay_request_plan', { _plan_code: data.planCode, _principal: data.principal, _initial_payment: data.initialPayment, _idempotency_key: data.idempotencyKey, _details: {} });
+    if (r.error) throw new Error(r.error.message); return r.data;
+  });
+export const getPayAdminOverview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const r = await context.supabase.rpc('pay_admin_overview');
+  if (r.error) throw new Error(r.error.message); return r.data as any;
+});
+export const reviewPayRequest = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(v => z.object({ request: z.uuid(), approve: z.boolean(), resolution: z.string().max(1000).default('') }).parse(v))
+  .handler(async ({ context, data }) => { const r = await context.supabase.rpc('pay_review_request', { _request: data.request, _approve: data.approve, _resolution: data.resolution }); if (r.error) throw new Error(r.error.message); return r.data; });
+export const setPayCreditLimit = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(v => z.object({ customer: z.uuid(), limit: z.number().min(0).max(100000), tier: z.enum(['bronce','plata','oro','diamante']), suspended: z.boolean() }).parse(v))
+  .handler(async ({ context, data }) => { const r = await context.supabase.rpc('pay_set_credit_limit', { _customer: data.customer, _limit: data.limit, _tier: data.tier, _suspended: data.suspended }); if (r.error) throw new Error(r.error.message); return r.data; });
+export const recordPayPayment = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(v => z.object({ installment: z.uuid(), reference: z.string().min(2).max(200) }).parse(v))
+  .handler(async ({ context, data }) => { const r = await context.supabase.rpc('pay_record_payment', { _installment: data.installment, _reference: data.reference }); if (r.error) throw new Error(r.error.message); return r.data; });

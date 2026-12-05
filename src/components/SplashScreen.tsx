@@ -7,13 +7,17 @@ const DURATION = 3200;
 export function SplashScreen() {
   const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const [gone, setGone] = useState(false);
+  const [gone, setGone] = useState(true);
 
   useEffect(() => {
-    if (document.documentElement.dataset["splash"] !== "on") {
-      setGone(true);
-      return;
+    try {
+      if (sessionStorage.getItem("anitrax-splash-shown")) return;
+      sessionStorage.setItem("anitrax-splash-shown", "1");
+    } catch {
+      // If storage is unavailable, show the splash for this session anyway.
     }
+
+    setGone(false);
 
     const start = performance.now();
     let raf = 0;

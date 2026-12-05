@@ -134,12 +134,6 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <style href="site-import-inline" precedence="imported-inline">{"@layer imported-inline;"}</style>
         <HeadContent />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{if(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'){document.documentElement.dataset.recovery='on'}var k='anitrax-splash-shown';if(sessionStorage.getItem(k)){document.documentElement.dataset.splash='off'}else{sessionStorage.setItem(k,'1');document.documentElement.dataset.splash='on'}}catch(e){document.documentElement.dataset.splash='off'}",
-          }}
-        />
       </head>
       <body {...importedDocument?.body}>
         {children}

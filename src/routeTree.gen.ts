@@ -17,11 +17,13 @@ import { Route as MantenimientoRouteImport } from './routes/mantenimiento'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SoporteRouteImport } from './routes/soporte'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
+import { Route as AuthenticatedAdminPayRouteImport } from './routes/_authenticated.admin-pay'
 import { Route as AuthenticatedAdminPointsRouteImport } from './routes/_authenticated.admin-points'
 import { Route as AuthenticatedAdminWalletRouteImport } from './routes/_authenticated.admin-wallet'
 import { Route as AuthenticatedCarritoRouteImport } from './routes/_authenticated.carrito'
 import { Route as AuthenticatedComprasRouteImport } from './routes/_authenticated.compras'
 import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated.finance'
+import { Route as AuthenticatedPayRouteImport } from './routes/_authenticated.pay'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated.perfil'
 import { Route as AuthenticatedPointsRouteImport } from './routes/_authenticated.points'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated.wallet'
@@ -66,6 +68,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminPayRoute = AuthenticatedAdminPayRouteImport.update({
+  id: '/admin-pay',
+  path: '/admin-pay',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminPointsRoute =
   AuthenticatedAdminPointsRouteImport.update({
     id: '/admin-points',
@@ -91,6 +98,11 @@ const AuthenticatedComprasRoute = AuthenticatedComprasRouteImport.update({
 const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPayRoute = AuthenticatedPayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
@@ -122,11 +134,13 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin-pay': typeof AuthenticatedAdminPayRoute
   '/admin-points': typeof AuthenticatedAdminPointsRoute
   '/admin-wallet': typeof AuthenticatedAdminWalletRoute
   '/carrito': typeof AuthenticatedCarritoRoute
   '/compras': typeof AuthenticatedComprasRoute
   '/finance': typeof AuthenticatedFinanceRoute
+  '/pay': typeof AuthenticatedPayRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -140,11 +154,13 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin-pay': typeof AuthenticatedAdminPayRoute
   '/admin-points': typeof AuthenticatedAdminPointsRoute
   '/admin-wallet': typeof AuthenticatedAdminWalletRoute
   '/carrito': typeof AuthenticatedCarritoRoute
   '/compras': typeof AuthenticatedComprasRoute
   '/finance': typeof AuthenticatedFinanceRoute
+  '/pay': typeof AuthenticatedPayRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -160,11 +176,13 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin-pay': typeof AuthenticatedAdminPayRoute
   '/_authenticated/admin-points': typeof AuthenticatedAdminPointsRoute
   '/_authenticated/admin-wallet': typeof AuthenticatedAdminWalletRoute
   '/_authenticated/carrito': typeof AuthenticatedCarritoRoute
   '/_authenticated/compras': typeof AuthenticatedComprasRoute
   '/_authenticated/finance': typeof AuthenticatedFinanceRoute
+  '/_authenticated/pay': typeof AuthenticatedPayRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/points': typeof AuthenticatedPointsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
@@ -180,11 +198,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/soporte'
     | '/admin'
+    | '/admin-pay'
     | '/admin-points'
     | '/admin-wallet'
     | '/carrito'
     | '/compras'
     | '/finance'
+    | '/pay'
     | '/perfil'
     | '/points'
     | '/wallet'
@@ -198,11 +218,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/soporte'
     | '/admin'
+    | '/admin-pay'
     | '/admin-points'
     | '/admin-wallet'
     | '/carrito'
     | '/compras'
     | '/finance'
+    | '/pay'
     | '/perfil'
     | '/points'
     | '/wallet'
@@ -217,11 +239,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/soporte'
     | '/_authenticated/admin'
+    | '/_authenticated/admin-pay'
     | '/_authenticated/admin-points'
     | '/_authenticated/admin-wallet'
     | '/_authenticated/carrito'
     | '/_authenticated/compras'
     | '/_authenticated/finance'
+    | '/_authenticated/pay'
     | '/_authenticated/perfil'
     | '/_authenticated/points'
     | '/_authenticated/wallet'
@@ -297,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin-pay': {
+      id: '/_authenticated/admin-pay'
+      path: '/admin-pay'
+      fullPath: '/admin-pay'
+      preLoaderRoute: typeof AuthenticatedAdminPayRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin-points': {
       id: '/_authenticated/admin-points'
       path: '/admin-points'
@@ -332,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFinanceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pay': {
+      id: '/_authenticated/pay'
+      path: '/pay'
+      fullPath: '/pay'
+      preLoaderRoute: typeof AuthenticatedPayRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/perfil': {
       id: '/_authenticated/perfil'
       path: '/perfil'
@@ -365,11 +403,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminPayRoute: typeof AuthenticatedAdminPayRoute
   AuthenticatedAdminPointsRoute: typeof AuthenticatedAdminPointsRoute
   AuthenticatedAdminWalletRoute: typeof AuthenticatedAdminWalletRoute
   AuthenticatedCarritoRoute: typeof AuthenticatedCarritoRoute
   AuthenticatedComprasRoute: typeof AuthenticatedComprasRoute
   AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRoute
+  AuthenticatedPayRoute: typeof AuthenticatedPayRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedPointsRoute: typeof AuthenticatedPointsRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
@@ -377,11 +417,13 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminPayRoute: AuthenticatedAdminPayRoute,
   AuthenticatedAdminPointsRoute: AuthenticatedAdminPointsRoute,
   AuthenticatedAdminWalletRoute: AuthenticatedAdminWalletRoute,
   AuthenticatedCarritoRoute: AuthenticatedCarritoRoute,
   AuthenticatedComprasRoute: AuthenticatedComprasRoute,
   AuthenticatedFinanceRoute: AuthenticatedFinanceRoute,
+  AuthenticatedPayRoute: AuthenticatedPayRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedPointsRoute: AuthenticatedPointsRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
