@@ -815,6 +815,7 @@ export type Database = {
         Row: {
           context: string
           created_at: string
+          details: Json
           id: string
           nickname: string
           region: string
@@ -825,6 +826,7 @@ export type Database = {
         Insert: {
           context?: string
           created_at?: string
+          details?: Json
           id?: string
           nickname: string
           region: string
@@ -834,6 +836,7 @@ export type Database = {
         Update: {
           context?: string
           created_at?: string
+          details?: Json
           id?: string
           nickname?: string
           region?: string
