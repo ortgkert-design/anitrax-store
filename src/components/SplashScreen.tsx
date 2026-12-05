@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/anitrax_logo.png.asset.json";
 import mascot from "@/assets/mascot_character.jpg.asset.json";
 
@@ -9,6 +9,7 @@ export function SplashScreen() {
   const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(true);
+  const finishRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     try {
@@ -19,6 +20,8 @@ export function SplashScreen() {
     }
 
     setGone(false);
+    setLeaving(false);
+    setProgress(1);
 
     const start = Date.now();
     let fadeTimer = 0;
@@ -32,6 +35,7 @@ export function SplashScreen() {
       setLeaving(true);
       fadeTimer = window.setTimeout(() => setGone(true), FADE_DURATION);
     };
+    finishRef.current = finish;
     interval = window.setInterval(() => {
       const p = Math.min(100, Math.round(((Date.now() - start) / DURATION) * 100));
       setProgress(p);
@@ -42,6 +46,7 @@ export function SplashScreen() {
       window.clearInterval(interval);
       window.clearTimeout(hardStop);
       window.clearTimeout(fadeTimer);
+      finishRef.current = () => undefined;
     };
   }, []);
 
@@ -51,7 +56,7 @@ export function SplashScreen() {
     <div
       role="status"
       aria-label="Cargando Anitrax Store"
-      className="splash-screen fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden px-6 text-white transition-opacity duration-500"
+      className="splash-screen fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden px-6 text-white transition-opacity duration-300"
       style={{
         opacity: leaving ? 0 : 1,
         pointerEvents: leaving ? "none" : "auto",
@@ -80,6 +85,7 @@ export function SplashScreen() {
       <div className="mt-10 h-3 w-full max-w-sm overflow-hidden rounded-full border border-red-600/70 bg-white/10">
         <div
           className="h-full rounded-full"
+          onAnimationEnd={event => { if (event.animationName === "splash-fill") finishRef.current(); }}
           style={{ background: "linear-gradient(90deg,#8b0000,#ff1a1a)", boxShadow: "0 0 12px #ff1a1a", animation: `splash-fill ${DURATION}ms linear forwards` }}
         />
       </div>
