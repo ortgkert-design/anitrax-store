@@ -1101,6 +1101,9 @@ export type Database = {
           points_discount_mxn: number
           points_redeemed: number
           points_snapshot: NonNullable<Json>
+          referral_applied: boolean
+          referral_code: string | null
+          referral_points: number
           receipt_path: string
           status: Database["public"]["Enums"]["order_status"]
           total: number
@@ -1130,6 +1133,9 @@ export type Database = {
           points_discount_mxn?: number
           points_redeemed?: number
           points_snapshot?: NonNullable<Json>
+          referral_applied?: boolean
+          referral_code?: string | null
+          referral_points?: number
           receipt_path?: string
           status?: Database["public"]["Enums"]["order_status"]
           total: number
@@ -1158,6 +1164,9 @@ export type Database = {
           points_discount_mxn?: number
           points_redeemed?: number
           points_snapshot?: NonNullable<Json>
+          referral_applied?: boolean
+          referral_code?: string | null
+          referral_points?: number
           receipt_path?: string
           status?: Database["public"]["Enums"]["order_status"]
           total?: number
@@ -1516,7 +1525,9 @@ export type Database = {
           _ld: string
           _method: string
           _points: number
+          _referral_code?: string | null
           _use_promo: boolean
+          _use_referral?: boolean
           _use_real: boolean
         }
         Returns: string
@@ -1592,6 +1603,10 @@ export type Database = {
           _tier?: string
         }
         Returns: boolean
+      }
+      referral_checkout_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       points_adjust: {
         Args: {

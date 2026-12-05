@@ -17,7 +17,6 @@ const modules = [
   { code: 'points', name: 'POINTS', category: 'Puntos · Recompensas · Referidos', Icon: Coins },
   { code: 'wallet', name: 'WALLET', category: 'Saldo real · Saldo promocional', Icon: Wallet },
   { code: 'pay', name: 'PAY', category: 'Planes · Crédito aprobado', Icon: CreditCard },
-  { code: 'pay', name: 'PAY', category: 'Planes de pago · Crédito', Icon: CreditCard },
   { code: 'trust', name: 'TRUST', category: 'Niveles · Confianza', Icon: ShieldCheck },
 ] as const;
 
