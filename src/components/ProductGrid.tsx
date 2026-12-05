@@ -32,14 +32,18 @@ export function ProductGrid({
   category = "todo",
   query = "",
   featured = false,
+  featuredStyle = false,
+  productIds,
   sale = false,
   bestSeller = false,
   focusProductId,
 }: {
-  category?: string;
-  query?: string;
-  featured?: boolean;
-  sale?: boolean;
+    category?: string;
+    query?: string;
+    featured?: boolean;
+    featuredStyle?: boolean;
+    productIds?: string[];
+    sale?: boolean;
   bestSeller?: boolean;
   focusProductId?: string | undefined;
 }) {
@@ -54,6 +58,7 @@ export function ProductGrid({
   const rows = data.products.filter(
     (p) =>
       p.active !== false &&
+      (!productIds || productIds.includes(p.id)) &&
       productMatchesCategory(p, category, data.categories) &&
       p.name.toLocaleLowerCase("es-MX").includes(normalizedQuery) &&
       (!featured || p.featured) &&
@@ -101,14 +106,14 @@ export function ProductGrid({
           <article
             id={`product-${p.id}`}
             key={p.id}
-            className={`product-card product-card--premium ${featured ? "product-card--featured" : ""}`}
+            className={`product-card product-card--premium ${featuredStyle ? "product-card--featured" : ""}`}
           >
             <div className="product-card__media">
               <span className="product-card__category">
                 <Tag aria-hidden="true" />
                 {productCategory}
               </span>
-              {featured && (
+              {featuredStyle && (
                 <span className="product-card__featured-badge">
                   <Sparkles aria-hidden="true" /> Destacado
                 </span>

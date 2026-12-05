@@ -1,54 +1,84 @@
-import { ArrowLeft, CheckCircle2, ShieldCheck, ShoppingCart, Zap } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowLeft, CheckCircle2, ShieldCheck, Zap } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { ProductGrid } from "@/components/ProductGrid";
 import { Button } from "@/components/ui/button";
+import { catalogOptions } from "@/lib/store-queries";
 import { seo } from "@/lib/commerce";
 import capturedCSS from "../styles/pages/index.css?raw";
+import catalogShellCSS from "../styles/pages/catalogo-shell.css?raw";
 
 export const Route = createFileRoute("/juego/free-fire-latam")({
   head: () => seo("Free Fire LATAM", "Compra diamantes, pases y tarjetas de Free Fire con entrega automática."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   component: FreeFirePage,
 });
 
-const packs = [
+type ProductGroup = {
+  id: string;
+  title: string;
+  description: string;
+  matches: (value: string) => boolean;
+};
+
+const productGroups: ProductGroup[] = [
   {
     id: "diamantes",
-    name: "Diamantes Free Fire",
-    detail: "Recarga rápida para tu cuenta LATAM",
-    price: "Desde $15 MXN",
-    image: "/site-assets/f891988db8690dfd.png",
-    tone: "primary",
-  },
-  {
-    id: "booyah",
-    name: "Pases y Eventos",
-    detail: "Pase Booyah Premium y eventos activos",
-    price: "Desde $43 MXN",
-    image: "/site-assets/675df43f865ee844.png",
-    tone: "accent",
+    title: "Diamantes",
+    description: "Recargas de diamantes para tu cuenta de Free Fire.",
+    matches: (value) => /diamante|diamond/.test(value),
   },
   {
     id: "tarjetas",
-    name: "Tarjetas Semanales",
-    detail: "Beneficios semanales para tu cuenta",
-    price: "Desde $9 MXN",
-    image: "/site-assets/d795e4057559f7ca.png",
-    tone: "primary",
+    title: "Tarjetas",
+    description: "Tarjetas y beneficios para mantener activa tu cuenta.",
+    matches: (value) => /tarjeta|card/.test(value),
   },
   {
-    id: "d2398",
-    name: "Packs Populares",
-    detail: "Combos para subir de nivel más rápido",
-    price: "Desde $123 MXN",
-    image: "/site-assets/22689307c610bd86.png",
-    tone: "accent",
+    id: "pase-de-nivel",
+    title: "Pase de nivel",
+    description: "Pases y productos para avanzar en tus eventos y niveles.",
+    matches: (value) => /pase[- ]?(de[- ]?)?nivel|nivel[- ]?pass/.test(value),
   },
-] as const;
+  {
+    id: "extras",
+    title: "Extras",
+    description: "Fragmentos EVO, cajas EVO y el Pase Booyah.",
+    matches: (value) => /fragment|evo|caja|booyah|pase/.test(value),
+  },
+];
+
+const normalize = (value: string) =>
+  value
+    .toLocaleLowerCase("es-MX")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "-");
+
+function productSearchValue(product: { name: string; category_id: string }, categories: Array<{ id: string; name: string; slug: string }>) {
+  const category = categories.find((item) => item.id === product.category_id);
+  return normalize(`${product.name} ${category?.name ?? ""} ${category?.slug ?? ""}`);
+}
 
 function FreeFirePage() {
+  const { data } = useSuspenseQuery(catalogOptions);
+  const groups = productGroups
+    .map((group) => ({
+      ...group,
+      productIds: data.products
+        .filter((product) =>
+          product.active !== false &&
+          group.matches(productSearchValue(product, data.categories)),
+        )
+        .map((product) => product.id),
+    }))
+    .filter((group) => group.productIds.length > 0);
+
   return (
     <>
       <style>{capturedCSS}</style>
+      <style>{catalogShellCSS}</style>
       <main className="store-page pb-24">
         <div className="mb-5 flex items-center justify-between gap-3">
           <Button asChild variant="ghost" size="sm">
@@ -93,34 +123,37 @@ function FreeFirePage() {
           </div>
         </section>
 
-        <section className="mt-8" aria-labelledby="packs-heading">
-          <div className="mb-4 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Elige tu producto</p>
-              <h2 id="packs-heading" className="mt-1 font-display text-2xl font-bold tracking-wide text-foreground sm:text-3xl">
-                Recargas y eventos
-              </h2>
-            </div>
-            <span className="text-xs font-semibold text-muted-foreground">4 categorías activas</span>
+        <section className="mt-8" aria-labelledby="products-heading">
+          <div className="mb-5">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Catálogo Free Fire</p>
+            <h2 id="products-heading" className="mt-1 font-display text-2xl font-bold tracking-wide text-foreground sm:text-3xl">
+              Elige tu producto
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">Productos reales del catálogo, con precio, imagen y disponibilidad actualizados.</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {packs.map((pack) => (
-              <article key={pack.id} className="glass-card group flex flex-col p-4 transition hover:-translate-y-1 hover:border-primary hover:shadow-glow">
-                <div className="relative mb-3 flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-background/50">
-                  <div className="pointer-events-none absolute inset-5 rounded-full bg-primary/20 blur-2xl" />
-                  <img src={pack.image} alt="" className="relative h-36 w-36 object-contain mix-blend-lighten transition-transform duration-300 group-hover:scale-105" />
+          <div className="space-y-8">
+            {groups.map((group) => (
+              <section key={group.id} aria-labelledby={`${group.id}-heading`}>
+                <div className="mb-3 flex items-end justify-between gap-3">
+                  <div>
+                    <h3 id={`${group.id}-heading`} className="font-display text-xl font-bold text-foreground sm:text-2xl">
+                      {group.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{group.description}</p>
+                  </div>
+                  <span className="shrink-0 text-xs font-semibold text-muted-foreground">
+                    {group.productIds.length} {group.productIds.length === 1 ? "producto" : "productos"}
+                  </span>
                 </div>
-                <h3 className="font-display text-lg font-bold leading-tight text-foreground">{pack.name}</h3>
-                <p className="mt-1 min-h-10 text-xs leading-relaxed text-muted-foreground">{pack.detail}</p>
-                <p className="mt-3 text-sm font-bold text-primary">{pack.price}</p>
-                <Button asChild className="btn-brand mt-4 w-full rounded-full">
-                  <Link to="/auth" search={{ mode: "login", redirect: "/catalogo" }}>
-                    <ShoppingCart /> Comprar
-                  </Link>
-                </Button>
-              </article>
+                <ProductGrid productIds={group.productIds} featuredStyle />
+              </section>
             ))}
           </div>
+          {!groups.length && (
+            <div className="catalog-empty-state">
+              <p>Los productos de Free Fire aparecerán aquí cuando estén activos en el catálogo.</p>
+            </div>
+          )}
         </section>
 
         <section className="mt-8 grid gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 text-sm sm:grid-cols-3">
