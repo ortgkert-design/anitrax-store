@@ -68,9 +68,6 @@ function productSearchValue(product: { name: string; category_id: string }, cate
 }
 
 function ProductGroupSection({ group }: { group: ProductGroupWithItems }) {
-  const [selectedId, setSelectedId] = useState(group.productIds[0] ?? "");
-  const activeId = group.productIds.includes(selectedId) ? selectedId : (group.productIds[0] ?? "");
-
   return (
     <section aria-labelledby={`${group.id}-heading`}>
       <div className="mb-3 flex items-end justify-between gap-3">
@@ -85,26 +82,7 @@ function ProductGroupSection({ group }: { group: ProductGroupWithItems }) {
         </span>
       </div>
       {group.products.length ? (
-        <>
-          <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="tablist" aria-label={`Productos de ${group.title}`}>
-            {group.products.map((product) => {
-              const selected = product.id === activeId;
-              return (
-                <button
-                  key={product.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setSelectedId(product.id)}
-                  className={`min-h-11 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selected ? "border-primary bg-primary/15 text-foreground shadow-glow" : "border-border/70 bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"}`}
-                >
-                  <span className="line-clamp-2">{product.name}</span>
-                </button>
-              );
-            })}
-          </div>
-          <ProductGrid productIds={activeId ? [activeId] : []} featuredStyle />
-        </>
+        <ProductGrid productIds={group.productIds} featuredStyle />
       ) : (
         <div className="catalog-empty-state">
           <p>Los productos de esta sección aparecerán cuando se activen en administración.</p>
@@ -125,6 +103,8 @@ function FreeFirePage() {
       .map((product) => ({ id: product.id, name: product.name }));
     return { ...group, products, productIds: products.map((product) => product.id) };
   });
+  const [selectedGroupId, setSelectedGroupId] = useState(productGroups[0]?.id ?? "diamantes");
+  const activeGroup = groups.find((group) => group.id === selectedGroupId) ?? groups[0];
 
   return (
     <>
@@ -182,9 +162,27 @@ function FreeFirePage() {
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">Productos reales del catálogo, con precio, imagen y disponibilidad actualizados.</p>
           </div>
-          <div className="space-y-8">
-            {groups.map((group) => <ProductGroupSection key={group.id} group={group} />)}
+          <div className="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Secciones de productos Free Fire">
+            {groups.map((group) => {
+              const selected = group.id === activeGroup?.id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setSelectedGroupId(group.id)}
+                  className={`min-h-12 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selected ? "border-primary bg-primary/15 text-foreground shadow-glow" : "border-border/70 bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"}`}
+                >
+                  <span className="block">{group.title}</span>
+                  <span className="mt-0.5 block text-[11px] font-medium opacity-75">
+                    {group.products.length} {group.products.length === 1 ? "producto" : "productos"}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+          {activeGroup && <ProductGroupSection group={activeGroup} />}
         </section>
 
         <section className="mt-8 grid gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 text-sm sm:grid-cols-3">
