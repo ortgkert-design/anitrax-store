@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { freeFireLookupSchema, freeFireQuerySchema, callFreeFire, extractPlayerIdentity, getFreeFireRuntimeStatus, publicFreeFireError } from './freefire.api';
+import { freeFireLookupSchema, freeFireRegionSchema, freeFireQuerySchema, callFreeFire, extractPlayerIdentity, getFreeFireRuntimeStatus, publicFreeFireError } from './freefire.api';
 
 function rateKey(prefix: string, userId?: string) {
   if (userId) return `${prefix}:user:${userId}`;
@@ -11,11 +11,18 @@ function rateKey(prefix: string, userId?: string) {
 }
 
 export const lookupFreeFire = createServerFn({ method: 'POST' })
-  .inputValidator(v => freeFireLookupSchema.parse(v))
+  .inputValidator(v => z.object({ uid: freeFireLookupSchema.shape.uid, region: freeFireRegionSchema.optional() }).parse(v))
   .handler(async ({ data }) => {
     try {
-      const raw = await callFreeFire({ endpoint: 'info', ...data }, rateKey('lookup'));
-      return { ok: true as const, player: extractPlayerIdentity(raw, data.uid, data.region), raw };
+      const regions = data.region ? [data.region] : (['br', 'sg', 'ind'] as const);
+      const attempts = await Promise.allSettled(regions.map(async region => {
+        const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region }, rateKey('lookup'));
+        return { raw, player: extractPlayerIdentity(raw, data.uid, region) };
+      }));
+      const success = attempts.find(attempt => attempt.status === 'fulfilled');
+      if (success?.status === 'fulfilled') return { ok: true as const, player: success.value.player, raw: success.value.raw };
+      const failure = attempts.find(attempt => attempt.status === 'rejected');
+      throw failure?.reason ?? new Error('No se encontró información para ese LD.');
     } catch (error) {
       throw new Error(JSON.stringify(publicFreeFireError(error)));
     }

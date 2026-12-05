@@ -80,7 +80,7 @@ export function SplashScreen() {
       <div className="mt-10 h-3 w-full max-w-sm overflow-hidden rounded-full border border-red-600/70 bg-white/10">
         <div
           className="h-full rounded-full"
-          style={{ width: `${progress}%`, background: "linear-gradient(90deg,#8b0000,#ff1a1a)", boxShadow: "0 0 12px #ff1a1a" }}
+          style={{ background: "linear-gradient(90deg,#8b0000,#ff1a1a)", boxShadow: "0 0 12px #ff1a1a", animation: `splash-fill ${DURATION}ms linear forwards` }}
         />
       </div>
       <p className="mt-3 text-lg font-bold">{progress}%</p>
