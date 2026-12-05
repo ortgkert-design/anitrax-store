@@ -7,6 +7,7 @@ import {ProductGrid} from '@/components/ProductGrid';
 import {Button} from '@/components/ui/button';
 import logo from '@/assets/anitrax_logo.png.asset.json';
 import indexCssUrl from "../styles/pages/index.css?url";
+import catalogShellCSS from "../styles/pages/catalogo-shell.css?raw";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{"title": "Anitrax Store — Recargas de diamantes y monedas para tus juegos"}, {"name": "description", "content": "Compra diamantes Free Fire, pases y tarjetas en Anitrax Store. Descubre el catálogo de recargas para tus juegos."}, {"property": "og:title", "content": "Anitrax Store — Recargas de diamantes y monedas para tus juegos"}, {"property": "og:description", "content": "Compra diamantes Free Fire, pases y tarjetas en Anitrax Store. Descubre el catálogo de recargas para tus juegos."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary_large_image"}], links: [{ rel: "stylesheet", href: indexCssUrl }] }),
@@ -149,6 +150,7 @@ function ImportedSectionDestacados({banners}:{banners:HomeBanner[]}) {
 function ImportedSectionProductosDestacados() {
   return (
     <section className="mx-auto max-w-5xl px-4 pt-5 sm:px-6" aria-labelledby="destacados-heading">
+      <style>{catalogShellCSS}</style>
       <div className="mb-3.5 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 whitespace-nowrap font-display text-lg font-bold tracking-wide text-foreground sm:text-2xl" id="destacados-heading">
           <svg className="h-5 w-5 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /><path d="M5 21h14" /></svg>
