@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -34,12 +34,14 @@ export function ProductGrid({
   featured = false,
   sale = false,
   bestSeller = false,
+  focusProductId,
 }: {
   category?: string;
   query?: string;
   featured?: boolean;
   sale?: boolean;
   bestSeller?: boolean;
+  focusProductId?: string | undefined;
 }) {
   const { data } = useSuspenseQuery(catalogOptions);
   const { user, currency } = useStore();
@@ -58,6 +60,14 @@ export function ProductGrid({
       (!sale || p.on_sale) &&
       (!bestSeller || data.bestsellers.some((b) => b.product_id === p.id)),
   );
+
+  useEffect(() => {
+    if (!focusProductId) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`product-${focusProductId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusProductId, rows.length]);
 
   if (!rows.length) {
     return (
@@ -88,7 +98,7 @@ export function ProductGrid({
         const inCart = cachedItem?.quantity ?? 0;
 
         return (
-          <article key={p.id} className="product-card product-card--premium">
+          <article id={`product-${p.id}`} key={p.id} className="product-card product-card--premium">
             <div className="product-card__media">
               <span className="product-card__category">
                 <Tag aria-hidden="true" />

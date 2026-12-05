@@ -1407,6 +1407,60 @@ export type Database = {
         }
         Relationships: []
       }
+      site_banners: {
+        Row: {
+          active: boolean
+          cta_label: string
+          description: string
+          eyebrow: string
+          id: string
+          image_url: string
+          link_url: string
+          product_id: string | null
+          sort_order: number
+          title: string
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          cta_label?: string
+          description?: string
+          eyebrow?: string
+          id?: string
+          image_url?: string
+          link_url?: string
+          product_id?: string | null
+          sort_order?: number
+          title: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          cta_label?: string
+          description?: string
+          eyebrow?: string
+          id?: string
+          image_url?: string
+          link_url?: string
+          product_id?: string | null
+          sort_order?: number
+          title?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_banners_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_settings: {
         Row: {
           id: boolean

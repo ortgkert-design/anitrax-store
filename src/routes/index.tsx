@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Index(){const {data}=useSuspenseQuery(catalogOptions);return <main><ImportedSectionDestacados/><ImportedSectionProductosDestacados/><ImportedSectionJuegosYRecargas/><section className="store-page py-6"><section className="mt-10"><h2 className="mb-4 font-heading text-2xl font-bold">Free Fire · Categorías</h2><div className="flex flex-wrap gap-2">{data.categories.map(c=><Button asChild key={c.id} size="sm" variant="outline"><Link to="/catalogo" search={{cat:c.slug}}>{c.name}</Link></Button>)}</div></section><section className="mt-10 border-y border-border py-6"><h2 className="mb-4 font-heading text-2xl font-bold">Ofertas especiales</h2><ProductGrid sale/></section><section className="mt-10"><h2 className="mb-4 font-heading text-2xl font-bold">Productos más vendidos</h2><ProductGrid bestSeller/></section><section className="mt-10"><h2 className="mb-4 font-heading text-2xl font-bold">Comprar en ANITRAX</h2><div className="grid gap-5 text-sm sm:grid-cols-3"><div><h3 className="mb-2 font-bold text-primary">Tu cuenta, protegida</h3><p className="text-muted-foreground">Tus pedidos y datos solo están disponibles para ti y el equipo autorizado.</p></div><div><h3 className="mb-2 font-bold text-primary">Pago revisado personalmente</h3><p className="text-muted-foreground">Cada comprobante se revisa antes de procesar la entrega.</p></div><div><h3 className="mb-2 font-bold text-primary">Atención al cliente</h3><Link to="/soporte" className="underline text-muted-foreground">Contactar soporte</Link></div></div></section><section className="mt-10 border-t border-border pt-6"><h2 className="mb-3 font-heading text-xl font-bold">Métodos de pago</h2>{data.methods.length?data.methods.map(m=><span key={m.id} className="mr-4 text-sm font-bold">{m.name}</span>):<p className="text-sm text-muted-foreground">Los métodos de pago se habilitarán al configurar los datos de recepción.</p>}</section></section></main>}
+function Index(){const {data}=useSuspenseQuery(catalogOptions);return <main><ImportedSectionDestacados banners={data.banners}/><ImportedSectionProductosDestacados/><ImportedSectionJuegosYRecargas/><section className="store-page py-6"><section className="mt-10"><h2 className="mb-4 font-heading text-2xl font-bold">Free Fire · Categorías</h2><div className="flex flex-wrap gap-2">{data.categories.map(c=><Button asChild key={c.id} size="sm" variant="outline"><Link to="/catalogo" search={{cat:c.slug,product:undefined}}>{c.name}</Link></Button>)}</div></section><section className="mt-10 border-y border-border py-6"><h2 className="mb-4 font-heading text-2xl font-bold">Ofertas especiales</h2><ProductGrid sale/></section><section className="mt-10"><h2 className="mb-4 font-heading text-2xl font-bold">Productos más vendidos</h2><ProductGrid bestSeller/></section><section className="mt-10"><h2 className="mb-4 font-heading text-2xl font-bold">Comprar en ANITRAX</h2><div className="grid gap-5 text-sm sm:grid-cols-3"><div><h3 className="mb-2 font-bold text-primary">Tu cuenta, protegida</h3><p className="text-muted-foreground">Tus pedidos y datos solo están disponibles para ti y el equipo autorizado.</p></div><div><h3 className="mb-2 font-bold text-primary">Pago revisado personalmente</h3><p className="text-muted-foreground">Cada comprobante se revisa antes de procesar la entrega.</p></div><div><h3 className="mb-2 font-bold text-primary">Atención al cliente</h3><Link to="/soporte" className="underline text-muted-foreground">Contactar soporte</Link></div></div></section><section className="mt-10 border-t border-border pt-6"><h2 className="mb-3 font-heading text-xl font-bold">Métodos de pago</h2>{data.methods.length?data.methods.map(m=><span key={m.id} className="mr-4 text-sm font-bold">{m.name}</span>):<p className="text-sm text-muted-foreground">Los métodos de pago se habilitarán al configurar los datos de recepción.</p>}</section></section></main>}
 
 const countries = [{"flag": "🇲🇽", "name": "México", "code": "MXN"}, {"flag": "🇦🇷", "name": "Argentina", "code": "ARS"}, {"flag": "🇨🇴", "name": "Colombia", "code": "COP"}, {"flag": "🇨🇱", "name": "Chile", "code": "CLP"}, {"flag": "🇵🇪", "name": "Perú", "code": "PEN"}, {"flag": "🇧🇴", "name": "Bolivia", "code": "BOB"}, {"flag": "🇻🇪", "name": "Venezuela", "code": "USD"}, {"flag": "🇪🇨", "name": "Ecuador", "code": "USD"}, {"flag": "🇬🇹", "name": "Guatemala", "code": "GTQ"}, {"flag": "🇵🇾", "name": "Paraguay", "code": "PYG"}, {"flag": "🇺🇾", "name": "Uruguay", "code": "UYU"}, {"flag": "🇺🇸", "name": "Estados Unidos", "code": "USD"}] as const;
 
@@ -91,30 +91,59 @@ function ImportedHeader() {
   );
 }
 
-function ImportedSectionDestacados() {
-  return (
-    <section className="mx-auto max-w-5xl px-4 pt-3 sm:px-6" aria-label="Destacados" aria-roledescription="carrusel">
-      <div className={"relative h-44 w-full overflow-hidden rounded-2xl \x62order \x62order-primary/\x340 \x62g-card \x73hadow-glow sm:h-64 lg:h-72"}>
-        <div className="relative flex h-full w-full items-center justify-between overflow-hidden px-3 sm:px-10">
-          <img className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90 [-webkit-user-drag:none]" src="/site-assets/8280199b9db5e213.jpg" alt="" />
-          <div className={"pointer-events-none absolute inset-0 \x62g-gradient-to-r \x66rom-background/\x340 \x76ia-transparent \x74o-background/\x385"} />
-          <img className="relative z-10 h-32 w-32 shrink-0 object-contain mix-blend-lighten sm:h-60 sm:w-60 [-webkit-user-drag:none]" src={logo.url} alt="Anitrax Store" width="512" height="512" />
-          <div className={"relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center pl-1 text-center \x73m:\x69tems-end sm:pr-4 \x73m:\x74ext-right"}>
-            <div className="inline-flex flex-col items-center text-center">
-              <span className={"\x66ont-display font-bold italic tracking-tight text-foreground \x64rop-shadow-[\x30_2px_10px_rgba(\x30,\x30,\x30,\x30.\x385)] text-2xl sm:text-4xl leading-[0.9]"}>ANITRAX</span>
-              <span className={"mt-0.5 inline-flex items-center gap-1.5 \x66ont-display font-bold italic tracking-wide text-primary \x64rop-shadow-[\x30_0_16px_color-mix(\x69n_oklab,\x76ar(\x2d-primary)\x5f70%,\x74ransparent)] text-xl sm:text-3xl leading-[0.92]"}>STORE<svg className="h-4 w-4 sm:h-6 sm:w-6 text-foreground" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></svg></span>
-              <span className={"mt-2 \x66ont-display font-semibold italic uppercase tracking-[0.12em] \x74ext-foreground/\x390 text-[8px] sm:text-xs whitespace-normal"}>TU JUEGO. TU ESTILO. TU PODER.</span>
-            </div>
-          </div>
-        </div>
+type HomeBanner = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  image_url: string;
+  cta_label: string;
+  product_id: string | null;
+  link_url: string;
+  active: boolean;
+  sort_order: number;
+};
+
+const fallbackBanners: HomeBanner[] = [
+  { id: "fallback-1", eyebrow: "ANITRAX STORE", title: "TU JUEGO. TU ESTILO. TU PODER.", description: "Recargas digitales y productos para jugar sin complicaciones.", image_url: "/site-assets/8280199b9db5e213.jpg", cta_label: "Ver catálogo", product_id: null, link_url: "/catalogo", active: true, sort_order: 1 },
+  { id: "fallback-2", eyebrow: "FREE FIRE LATAM", title: "Diamantes y eventos para tu cuenta", description: "Elige tu producto, comparte tu LD y compra de forma segura.", image_url: "/site-assets/fac9cc14d89be3ce.jpg", cta_label: "Ver Free Fire", product_id: null, link_url: "/juego/free-fire-latam", active: true, sort_order: 2 },
+  { id: "fallback-3", eyebrow: "ENTREGA DIGITAL", title: "Compra rápido. Disfruta más.", description: "Explora nuestras categorías y encuentra tu próximo producto.", image_url: "/site-assets/675df43f865ee844.png", cta_label: "Explorar", product_id: null, link_url: "/catalogo", active: true, sort_order: 3 },
+];
+
+function ImportedSectionDestacados({banners}:{banners:HomeBanner[]}) {
+  const slides = banners.length ? banners : fallbackBanners;
+  const [current, setCurrent] = useState(0);
+  useEffect(() => { if (current >= slides.length) setCurrent(0); }, [current, slides.length]);
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const timer = window.setInterval(() => setCurrent((value) => (value + 1) % slides.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [slides.length]);
+  const slide = slides[current] ?? slides[0];
+  if (!slide) return null;
+  const href = slide.product_id ? `/catalogo?product=${encodeURIComponent(slide.product_id)}` : (slide.link_url || "/catalogo");
+  const external = href.startsWith("http://") || href.startsWith("https://");
+  const move = (delta:number) => setCurrent((value) => (value + delta + slides.length) % slides.length);
+  const content = <div className="relative flex h-full w-full items-center justify-between overflow-hidden px-3 sm:px-10">
+    <img className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90 [-webkit-user-drag:none]" src={slide.image_url || fallbackBanners[0]?.image_url || ""} alt="" />
+    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/30 via-background/45 to-background/85" />
+    <div className="relative z-10 flex min-w-0 w-full items-center gap-3 sm:gap-8">
+      <img className="h-24 w-24 shrink-0 object-contain mix-blend-lighten sm:h-48 sm:w-48" src={logo.url} alt="Anitrax Store" width="512" height="512" />
+      <div className="min-w-0 max-w-xl text-left">
+        <p className="font-display text-[9px] font-bold uppercase tracking-[0.18em] text-primary sm:text-xs">{slide.eyebrow || "ANITRAX STORE"}</p>
+        <h1 className="mt-1 font-display text-xl font-extrabold uppercase italic leading-[0.95] tracking-tight text-foreground drop-shadow-[0_2px_10px_rgba(0,0,0,.85)] sm:text-4xl">{slide.title}</h1>
+        {slide.description && <p className="mt-2 max-w-md text-[10px] leading-relaxed text-foreground/80 sm:text-sm">{slide.description}</p>}
+        <span className="btn-brand press mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold shadow-glow sm:mt-5 sm:px-4 sm:py-2 sm:text-xs">{slide.cta_label || "Ver más"}<svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
       </div>
-      <div className="mt-2.5 flex justify-center gap-1.5">
-        <button className={"h-2 rounded-full transition-all w-5 bg-primary \x73hadow-glow"} type="button" aria-label="Banner 1" disabled />
-        <button className={"h-2 rounded-full transition-all w-2 \x62g-muted-foreground/\x345"} type="button" aria-label="Banner 2" disabled />
-        <button className={"h-2 rounded-full transition-all w-2 \x62g-muted-foreground/\x345"} type="button" aria-label="Banner 3" disabled />
-      </div>
-    </section>
-  );
+    </div>
+  </div>;
+  return <section className="mx-auto max-w-5xl px-4 pt-3 sm:px-6" aria-label="Destacados" aria-roledescription="carrusel">
+    <div className="relative h-52 w-full overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-glow sm:h-64 lg:h-72" aria-live="polite">
+      {external ? <a className="block h-full" href={href} target="_blank" rel="noreferrer" aria-label={`${slide.title} — abrir enlace`}>{content}</a> : <a className="block h-full" href={href} aria-label={`${slide.title} — abrir`}>{content}</a>}
+      {slides.length > 1 && <><button type="button" onClick={() => move(-1)} aria-label="Anuncio anterior" className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition hover:border-primary hover:text-primary"><svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button><button type="button" onClick={() => move(1)} aria-label="Siguiente anuncio" className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition hover:border-primary hover:text-primary"><svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></>}
+    </div>
+    <div className="mt-2.5 flex justify-center gap-1.5" role="tablist" aria-label="Seleccionar anuncio">{slides.map((item,index) => <button key={item.id} className={`h-2 rounded-full transition-all ${index===current ? "w-5 bg-primary shadow-glow" : "w-2 bg-muted-foreground/45"}`} type="button" aria-label={`Anuncio ${index+1}`} aria-selected={index===current} role="tab" onClick={() => setCurrent(index)} />)}</div>
+  </section>;
 }
 
 function ImportedSectionProductosDestacados() {

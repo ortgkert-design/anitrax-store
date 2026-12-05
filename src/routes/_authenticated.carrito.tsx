@@ -382,7 +382,7 @@ function Cart() {
         <div className="cart-empty">
           <p>Tu carrito está vacío.</p>
           <Button asChild>
-            <Link to="/catalogo" search={{ cat: "todo" }}>
+            <Link to="/catalogo" search={{ cat: "todo", product: undefined }}>
               Explorar catálogo
             </Link>
           </Button>

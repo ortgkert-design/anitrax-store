@@ -20,16 +20,19 @@ export const Route = createFileRoute("/catalogo")({
     ),
   validateSearch: (s: Record<string, unknown>) => ({
     cat: typeof s["cat"] === "string" ? s["cat"] : "todo",
+    product: typeof s["product"] === "string" ? s["product"] : undefined,
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   component: Catalog,
 });
 
 function Catalog() {
-  const { cat } = Route.useSearch();
+  const { cat, product } = Route.useSearch();
   const [category, setCategory] = useState(cat);
   const [query, setQuery] = useState("");
   const { data } = useSuspenseQuery(catalogOptions);
+  const productTarget = data.products.find((item) => item.id === product);
+  const productCategory = productTarget ? data.categories.find((item) => item.id === productTarget.category_id)?.slug : undefined;
   const selectedPlatform = useMemo(
     () =>
       catalogPlatforms.find(
@@ -48,9 +51,9 @@ function Catalog() {
   const isHub = category === "todo";
 
   useEffect(() => {
-    setCategory(cat);
+    setCategory(productCategory ?? cat);
     setQuery("");
-  }, [cat]);
+  }, [cat, productCategory]);
 
   const selectCategory = (next: string) => {
     setCategory(next);
@@ -104,7 +107,7 @@ function Catalog() {
           </section>
         ) : (
           <section className="catalog-detail-nav" aria-label="Navegación del catálogo">
-            <Link to="/catalogo" search={{ cat: "todo" }} className="catalog-back-link">
+            <Link to="/catalogo" search={{ cat: "todo", product: undefined }} className="catalog-back-link">
               <ArrowLeft aria-hidden="true" /> Volver a plataformas
             </Link>
             {selectedPlatform && (
@@ -171,7 +174,7 @@ function Catalog() {
                 Solo se muestran productos de esta sección
               </span>
             </div>
-            <ProductGrid category={category} query={query} />
+            <ProductGrid category={category} query={query} focusProductId={product} />
           </section>
         )}
       </main>
