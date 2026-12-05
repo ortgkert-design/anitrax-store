@@ -145,14 +145,9 @@ function FreeFirePage() {
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-foreground/80">
                 <span className="rounded-full border border-border/70 bg-background/60 px-3 py-1.5">MXN</span>
                 <span className="rounded-full border border-border/70 bg-background/60 px-3 py-1.5">Pago revisado</span>
-                <span className="rounded-full border border-border/70 bg-background/60 px-3 py-1.5">Soporte en español</span>
+                <span className="rounded-full border border-border/70 bg-background/60 px-3 py-1.5">Soporte</span>
               </div>
             </div>
-            <img
-              src="/site-assets/f891988db8690dfd.png"
-              alt="Diamantes Free Fire"
-              className="mx-auto h-28 w-36 object-contain mix-blend-lighten drop-shadow-[0_0_28px_rgba(240,57,57,.5)] sm:h-36 sm:w-44"
-            />
           </div>
         </section>
 
