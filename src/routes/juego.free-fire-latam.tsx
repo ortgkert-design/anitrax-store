@@ -122,14 +122,16 @@ function FreeFirePage() {
           </span>
         </div>
 
-        <section className="relative overflow-hidden rounded-3xl border border-primary/40 bg-card shadow-glow">
-          <img
-            src="/site-assets/fac9cc14d89be3ce.jpg"
-            alt="Free Fire LATAM"
-            className="absolute inset-0 h-full w-full object-cover opacity-35"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
-          <div className="relative grid gap-6 px-5 py-8 sm:px-9 sm:py-12 lg:grid-cols-[1fr_260px] lg:items-center">
+        <section className="overflow-hidden rounded-3xl border border-primary/40 bg-card shadow-glow">
+          <div className="relative h-36 overflow-hidden sm:h-48">
+            <img
+              src="/site-assets/fac9cc14d89be3ce.jpg"
+              alt="Free Fire LATAM"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/35 to-transparent" />
+          </div>
+          <div className="relative grid gap-5 px-5 py-6 sm:px-9 sm:py-8 lg:grid-cols-[1fr_180px] lg:items-center">
             <div className="max-w-2xl">
               <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary-foreground">
                 <Zap className="h-3.5 w-3.5" /> Entrega automática
@@ -149,7 +151,7 @@ function FreeFirePage() {
             <img
               src="/site-assets/f891988db8690dfd.png"
               alt="Diamantes Free Fire"
-              className="mx-auto h-44 w-44 object-contain mix-blend-lighten drop-shadow-[0_0_28px_rgba(240,57,57,.5)] sm:h-56 sm:w-56"
+              className="mx-auto h-28 w-36 object-contain mix-blend-lighten drop-shadow-[0_0_28px_rgba(240,57,57,.5)] sm:h-36 sm:w-44"
             />
           </div>
         </section>
@@ -162,7 +164,7 @@ function FreeFirePage() {
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">Productos reales del catálogo, con precio, imagen y disponibilidad actualizados.</p>
           </div>
-          <div className="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="tablist" aria-label="Secciones de productos Free Fire">
+          <div className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Secciones de productos Free Fire">
             {groups.map((group) => {
               const selected = group.id === activeGroup?.id;
               return (
@@ -172,12 +174,9 @@ function FreeFirePage() {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setSelectedGroupId(group.id)}
-                  className={`min-h-12 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selected ? "border-primary bg-primary/15 text-foreground shadow-glow" : "border-border/70 bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"}`}
+                  className={`min-h-9 shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition ${selected ? "border-primary bg-primary/15 text-foreground shadow-glow" : "border-border/70 bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"}`}
                 >
-                  <span className="block">{group.title}</span>
-                  <span className="mt-0.5 block text-[11px] font-medium opacity-75">
-                    {group.products.length} {group.products.length === 1 ? "producto" : "productos"}
-                  </span>
+                  <span>{group.title}</span>
                 </button>
               );
             })}
