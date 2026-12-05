@@ -1,0 +1,308 @@
+const CENTRAL_ONE_BASE_URL = "https://portal.centraloneglobal.com/api/v1";
+
+export type CentralOneErrorPayload = {
+  error?: {
+    code?: string;
+    message?: string;
+    message_es?: string;
+    request_id?: string;
+    fields?: Array<{ field?: string; reason?: string }>;
+    ip?: string;
+  };
+};
+
+export type CentralOneTargetField = {
+  key: string;
+  label?: string;
+  type?: "text" | "select" | string;
+  options?: Array<{ value: string; label?: string }> | null;
+};
+
+export type CentralOneCatalogItem = {
+  product_id: string;
+  sku?: string;
+  name: string;
+  display_name?: string;
+  category?: string;
+  product_type?: string;
+  market?: string;
+  region?: string;
+  currency?: string;
+  reseller_price?: string;
+  status?: "active" | "out_of_stock" | string;
+  product_family_id?: string;
+  product_family_name?: string;
+  requires_target?: boolean;
+  target_fields?: string[];
+  target_schema?: CentralOneTargetField[];
+  in_stock?: boolean;
+  available_stock?: number | null;
+  price_updated_at?: string;
+  updated_at?: string;
+};
+
+export type CentralOneCatalogResponse = {
+  items: CentralOneCatalogItem[];
+  in_stock?: boolean;
+  available_stock?: number | null;
+  price_updated_at?: string;
+  request_id?: string;
+};
+
+export type CentralOneBalance = {
+  available_balance: string;
+  held_balance: string;
+  total_balance: string;
+  currency: string;
+  request_id?: string;
+};
+
+export type CentralOnePlayerValidation = {
+  success: boolean;
+  status: "valid" | "invalid" | "unverified" | string;
+  product_id: string;
+  reason?: string;
+  player?: {
+    name?: string | null;
+    level?: number | null;
+    avatar_url?: string | null;
+    clan?: string | null;
+    region?: string | null;
+  };
+  request_id?: string;
+};
+
+export type CentralOneOrderItemInput = {
+  catalog_item_id: string;
+  quantity: 1;
+  target_payload: { player_id: string };
+  expected_unit_price?: number;
+};
+
+export type CentralOneOrderRequest = {
+  items: CentralOneOrderItemInput[];
+  note?: string;
+};
+
+export class CentralOneConfigurationError extends Error {
+  constructor(message = "Central One no está configurado en el servidor") {
+    super(message);
+    this.name = "CentralOneConfigurationError";
+  }
+}
+
+export class CentralOneApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly requestId: string | null;
+  readonly retryAfter: string | null;
+  readonly fields: Array<{ field?: string; reason?: string }>;
+
+  constructor(status: number, payload: CentralOneErrorPayload, retryAfter: string | null) {
+    const error = payload.error;
+    super(error?.message_es || error?.message || `Central One respondió con HTTP ${status}`);
+    this.name = "CentralOneApiError";
+    this.status = status;
+    this.code = error?.code || "unknown";
+    this.requestId = error?.request_id || null;
+    this.retryAfter = retryAfter;
+    this.fields = error?.fields || [];
+  }
+}
+
+function getApiKey() {
+  const apiKey = process.env["CENTRAL_ONE_API_KEY"]?.trim();
+  if (!apiKey) {
+    throw new CentralOneConfigurationError(
+      "Configura CENTRAL_ONE_API_KEY únicamente como secreto del servidor",
+    );
+  }
+  return apiKey;
+}
+
+function validatePlayerId(playerId: string) {
+  const value = playerId.trim();
+  if (!value || value.length > 64) {
+    throw new Error("El ID de jugador debe tener entre 1 y 64 caracteres");
+  }
+  return value;
+}
+
+function assertJsonSize(body: unknown, maxBytes: number) {
+  const raw = JSON.stringify(body);
+  if (Buffer.byteLength(raw, "utf8") > maxBytes) {
+    throw new Error(`La petición supera el máximo de ${maxBytes} bytes de Central One`);
+  }
+  return raw;
+}
+
+async function centralOneRequest<T>(
+  method: "GET" | "POST",
+  path: string,
+  body?: unknown,
+  extraHeaders: Record<string, string> = {},
+): Promise<T> {
+  const apiKey = getApiKey();
+  const raw = body === undefined ? undefined : assertJsonSize(body, 16 * 1024);
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    Authorization: `Bearer ${apiKey}`,
+    ...extraHeaders,
+  };
+  if (raw !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const request: RequestInit = {
+    method,
+    headers,
+    signal: AbortSignal.timeout(30_000),
+  };
+  if (raw !== undefined) request.body = raw;
+  const response = await fetch(`${CENTRAL_ONE_BASE_URL}${path}`, request);
+  const requestId = response.headers.get("X-Request-Id");
+  const text = await response.text();
+  let payload: T | CentralOneErrorPayload = {};
+  try {
+    payload = text ? (JSON.parse(text) as T | CentralOneErrorPayload) : {};
+  } catch {
+    payload = {};
+  }
+  if (!response.ok) {
+    const errorPayload = payload as CentralOneErrorPayload;
+    if (requestId && errorPayload.error && !errorPayload.error.request_id) {
+      errorPayload.error.request_id = requestId;
+    }
+    throw new CentralOneApiError(
+      response.status,
+      errorPayload,
+      response.headers.get("Retry-After"),
+    );
+  }
+  return payload as T;
+}
+
+/** Comprueba disponibilidad del servicio sin usar la llave ni modificar saldo. */
+export async function checkCentralOneHealth() {
+  const response = await fetch(`${CENTRAL_ONE_BASE_URL}/health`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  const payload = (await response.json()) as { status?: string; request_id?: string };
+  if (!response.ok) {
+    throw new CentralOneApiError(response.status, {}, response.headers.get("Retry-After"));
+  }
+  return payload;
+}
+
+/** Lee el catálogo completo habilitado para la cuenta; nunca crea pedidos. */
+export async function getCentralOneCatalog() {
+  return centralOneRequest<CentralOneCatalogResponse>("GET", "/catalog?lang=es");
+}
+
+/** Lee el saldo del proveedor; no reserva ni consume fondos. */
+export async function getCentralOneBalance() {
+  return centralOneRequest<CentralOneBalance>("GET", "/balance");
+}
+
+/** Valida un LD sin crear pedido, reservar inventario ni tocar el saldo. */
+export async function validateCentralOnePlayer(input: { productId: string; playerId: string }) {
+  const productId = input.productId.trim();
+  if (!productId) throw new Error("productId es obligatorio para validar el LD");
+  const targetPayload = { player_id: validatePlayerId(input.playerId) };
+  assertJsonSize({ product_id: productId, target_payload: targetPayload }, 2 * 1024);
+  return centralOneRequest<CentralOnePlayerValidation>("POST", "/player/validate", {
+    product_id: productId,
+    target_payload: targetPayload,
+  });
+}
+
+/**
+ * Clasificación estricta del catálogo de Central One.
+ * No inventa SKUs ni IDs: el resultado solo contiene productos entregados por el proveedor.
+ */
+export function isCentralOneFreeFireItem(item: CentralOneCatalogItem) {
+  const family = `${item.product_family_id || ""} ${item.product_family_name || ""}`.toLowerCase();
+  const game = `${item.name} ${item.display_name || ""}`.toLowerCase();
+  return family.includes("free-fire") || family.includes("free fire") || game.includes("free fire");
+}
+
+export function isCentralOneDiamondsItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneFreeFireItem(item)) return false;
+  const text = `${item.name} ${item.display_name || ""}`.toLowerCase();
+  return /diamante|diamond/.test(text);
+}
+
+export function isCentralOneFragmentsItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneFreeFireItem(item)) return false;
+  const text = `${item.name} ${item.display_name || ""}`.toLowerCase();
+  return /fragmento|fragment/.test(text);
+}
+
+export function getCentralOneFreeFireDiamonds(items: CentralOneCatalogItem[]) {
+  return items.filter(isCentralOneDiamondsItem);
+}
+
+export function getCentralOneFreeFireFragments(items: CentralOneCatalogItem[]) {
+  return items.filter(isCentralOneFragmentsItem);
+}
+
+export function isCentralOneSellable(item: CentralOneCatalogItem) {
+  return item.status === "active" && item.in_stock === true;
+}
+
+export function getCentralOneAvailability(item: CentralOneCatalogItem) {
+  return {
+    inStock: item.in_stock === true,
+    availableStock: item.available_stock ?? null,
+    status: item.status || "unknown",
+  };
+}
+
+/**
+ * Construye el cuerpo exacto para una futura compra, pero deliberadamente no lo envía.
+ * La integración con checkout queda bloqueada hasta persistir provider_order_id,
+ * idempotencia, estados y webhooks en la base de datos.
+ */
+export function buildCentralOneOrderRequest(input: {
+  productId: string;
+  playerId: string;
+  expectedUnitPrice?: number;
+  note?: string;
+}): CentralOneOrderRequest {
+  const productId = input.productId.trim();
+  if (!productId) throw new Error("productId es obligatorio");
+  const targetPayload = { player_id: validatePlayerId(input.playerId) };
+  const request: CentralOneOrderRequest = {
+    items: [
+      {
+        catalog_item_id: productId,
+        quantity: 1,
+        target_payload: targetPayload,
+        ...(input.expectedUnitPrice === undefined
+          ? {}
+          : { expected_unit_price: input.expectedUnitPrice }),
+      },
+    ],
+    ...(input.note ? { note: input.note.slice(0, 500) } : {}),
+  };
+  assertJsonSize(request, 16 * 1024);
+  return request;
+}
+
+export function createCentralOneIdempotencyKey(orderId: string) {
+  const normalized = orderId.trim();
+  if (!/^[A-Za-z0-9_-]{1,240}$/.test(normalized)) {
+    throw new Error("El identificador interno no puede formar una Idempotency-Key válida");
+  }
+  return `anitrax-central-one-${normalized}`;
+}
+
+export function isCentralOneTerminalStatus(status: string) {
+  return ["completed", "partially_completed", "failed", "cancelled"].includes(status);
+}
+
+export function shouldExposeCentralOneStock(item: CentralOneCatalogItem) {
+  return isCentralOneDiamondsItem(item) || isCentralOneFragmentsItem(item);
+}
