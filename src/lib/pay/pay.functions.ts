@@ -4,10 +4,39 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { payOverviewSchema, payPlanRequestSchema, payRequestSchema } from './pay-schema';
 
 export const getPayOverview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const r = await context.supabase.rpc('pay_overview');
-  if (r.error) throw new Error(r.error.message);
-  return payOverviewSchema.parse(r.data);
+  const db = context.supabase;
+  const [module, customer, tiers, plans] = await Promise.all([
+    db.from('finance_modules').select('enabled').eq('code', 'pay').maybeSingle(),
+    db.from('finance_customers').select('id').eq('profile_id', context.userId).maybeSingle(),
+    db.from('finance_pay_tiers').select('*').eq('enabled', true).order('max_credit_mxn'),
+    db.from('finance_pay_plans').select('*').is('customer_id', null).eq('enabled', true).order('code'),
+  ]);
+  if (module.error || customer.error || tiers.error || plans.error) throw new Error('No se pudo cargar ANITRAX PAY');
+
+  const empty = { enabled: module.data?.enabled === true, account: null, tier: null, tiers: tiers.data ?? [], plans: plans.data ?? [], contracts: [], installments: [], requests: [] };
+  if (!customer.data) return payOverviewSchema.parse(empty);
+
+  const [account, contracts, installments, requests] = await Promise.all([
+    db.from('finance_pay_accounts').select('*').eq('customer_id', customer.data.id).eq('currency', 'MXN').maybeSingle(),
+    db.from('finance_pay_plans').select('*').eq('customer_id', customer.data.id).order('created_at', { ascending: false }),
+    db.from('finance_pay_installments').select('*').eq('customer_id', customer.data.id).order('due_at', { ascending: true, nullsFirst: false }).order('installment_number'),
+    db.from('finance_requests').select('*').eq('customer_id', customer.data.id).eq('module', 'pay').order('created_at', { ascending: false }),
+  ]);
+  if (account.error || contracts.error || installments.error || requests.error) throw new Error('No se pudo cargar tu cuenta PAY');
+  const tierCode = account.data?.tier ?? null;
+  const tier = tiers.data?.find(item => item.code === tierCode) ?? null;
+  return payOverviewSchema.parse({
+    enabled: module.data?.enabled === true,
+    account: account.data,
+    tier,
+    tiers: tiers.data ?? [],
+    plans: plans.data ?? [],
+    contracts: contracts.data ?? [],
+    installments: installments.data ?? [],
+    requests: requests.data ?? [],
+  });
 });
+
 export const requestPayCredit = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(v => payRequestSchema.parse(v)).handler(async ({ context, data }) => {
     const r = await context.supabase.rpc('pay_request_credit', { _idempotency_key: data.idempotencyKey, _details: data.details as any });
