@@ -28,6 +28,7 @@ import { Route as AuthenticatedPayRouteImport } from './routes/_authenticated.pa
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated.perfil'
 import { Route as AuthenticatedPointsRouteImport } from './routes/_authenticated.points'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated.wallet'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as JuegoFreeFireLatamRouteImport } from './routes/juego.free-fire-latam'
 
 const IndexRoute = IndexRouteImport.update({
@@ -126,6 +127,11 @@ const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JuegoFreeFireLatamRoute = JuegoFreeFireLatamRouteImport.update({
   id: '/juego/free-fire-latam',
   path: '/juego/free-fire-latam',
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/api/health': typeof ApiHealthRoute
   '/juego/free-fire-latam': typeof JuegoFreeFireLatamRoute
 }
 export interface FileRoutesByTo {
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/api/health': typeof ApiHealthRoute
   '/juego/free-fire-latam': typeof JuegoFreeFireLatamRoute
 }
 export interface FileRoutesById {
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/points': typeof AuthenticatedPointsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
+  '/api/health': typeof ApiHealthRoute
   '/juego/free-fire-latam': typeof JuegoFreeFireLatamRoute
 }
 export interface FileRouteTypes {
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/points'
     | '/wallet'
+    | '/api/health'
     | '/juego/free-fire-latam'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/points'
     | '/wallet'
+    | '/api/health'
     | '/juego/free-fire-latam'
   id:
     | '__root__'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_authenticated/perfil'
     | '/_authenticated/points'
     | '/_authenticated/wallet'
+    | '/api/health'
     | '/juego/free-fire-latam'
   fileRoutesById: FileRoutesById
 }
@@ -272,6 +284,7 @@ export interface RootRouteChildren {
   MantenimientoRoute: typeof MantenimientoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SoporteRoute: typeof SoporteRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   JuegoFreeFireLatamRoute: typeof JuegoFreeFireLatamRoute
 }
 
@@ -410,6 +423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWalletRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/juego/free-fire-latam': {
       id: '/juego/free-fire-latam'
       path: '/juego/free-fire-latam'
@@ -461,6 +481,7 @@ const rootRouteChildren: RootRouteChildren = {
   MantenimientoRoute: MantenimientoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SoporteRoute: SoporteRoute,
+  ApiHealthRoute: ApiHealthRoute,
   JuegoFreeFireLatamRoute: JuegoFreeFireLatamRoute,
 }
 export const routeTree = rootRouteImport
