@@ -7,7 +7,6 @@ import {
   useRouter,
   HeadContent,
   Scripts,
-  redirect,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -18,8 +17,6 @@ import {Toaster} from '@/components/ui/sonner';
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MaintenanceGate } from '@/components/MaintenanceGate';
-import { getMaintenance } from '@/lib/maintenance.functions';
-import { canAccessStore } from '@/lib/maintenance';
 
 function NotFoundComponent() {
   return (
@@ -82,12 +79,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: async ({ location }) => {
-    const status = await getMaintenance();
-    if (!canAccessStore(status.enabled, status.isAdmin) && location.pathname !== '/mantenimiento') {
-      throw redirect({ to: '/mantenimiento', replace: true });
-    }
-  },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or

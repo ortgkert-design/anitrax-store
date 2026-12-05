@@ -4,5 +4,5 @@ import { getFinanceOverview } from './finance.functions';
 export const financeOverviewOptions = queryOptions({
   queryKey: ['finance', 'overview'],
   queryFn: () => getFinanceOverview(),
-  staleTime: 10_000,
+  staleTime: 30_000,
 });
