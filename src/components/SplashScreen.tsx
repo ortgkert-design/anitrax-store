@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import logo from "@/assets/anitrax_logo.png.asset.json";
 import mascot from "@/assets/mascot_character.jpg.asset.json";
 
-const DURATION = 3200;
+const DURATION = 2500;
+const FADE_DURATION = 350;
 
 export function SplashScreen() {
   const [progress, setProgress] = useState(0);
@@ -21,17 +22,21 @@ export function SplashScreen() {
 
     const start = performance.now();
     let raf = 0;
+    let fadeTimer = 0;
     const tick = (t: number) => {
       const p = Math.min(100, Math.round(((t - start) / DURATION) * 100));
       setProgress(p);
       if (p < 100) raf = requestAnimationFrame(tick);
       else {
         setLeaving(true);
-        setTimeout(() => setGone(true), 600);
+        fadeTimer = window.setTimeout(() => setGone(true), FADE_DURATION);
       }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(fadeTimer);
+    };
   }, []);
 
   if (gone) return null;
