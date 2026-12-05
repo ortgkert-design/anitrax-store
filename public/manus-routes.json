@@ -1,0 +1,20 @@
+{
+  "routes": [
+    {"path":"/","title":"Inicio"},
+    {"path":"/catalogo","title":"Catálogo"},
+    {"path":"/juego/free-fire-latam","title":"Free Fire LATAM"},
+    {"path":"/auth","title":"Autenticación"},
+    {"path":"/reset-password","title":"Recuperar contraseña"},
+    {"path":"/carrito","title":"Carrito"},
+    {"path":"/compras","title":"Mis compras"},
+    {"path":"/perfil","title":"Mi perfil"},
+    {"path":"/soporte","title":"Soporte"},
+    {"path":"/mantenimiento","title":"Mantenimiento"},
+    {"path":"/points","title":"Puntos"},
+    {"path":"/wallet","title":"Wallet"},
+    {"path":"/finance","title":"Finanzas"},
+    {"path":"/admin","title":"Administración"},
+    {"path":"/admin-points","title":"Administrar puntos"},
+    {"path":"/admin-wallet","title":"Administrar wallet"}
+  ]
+}

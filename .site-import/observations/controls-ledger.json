@@ -1,0 +1,227 @@
+[
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "scroll_container": "document / panel",
+    "trigger": "Abrir menú",
+    "expected_result": "Visible side menu with five links, countries, close button; Escape closes and returns focus",
+    "observed_result": "Visible side menu with five links, countries, close button; Escape closes and returns focus",
+    "status": "passed",
+    "preview_evidence": "settled-preview-desktop-menu.png",
+    "source_evidence": "source-desktop-index.png"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "scroll_container": "window",
+    "trigger": "Wheel to bottom",
+    "expected_result": "All featured products and game tiles visible; source and preview section positions match",
+    "observed_result": "All featured products and game tiles visible; source and preview section positions match",
+    "status": "passed",
+    "preview_evidence": "settled-preview-desktop-bottom.png",
+    "source_evidence": "source-desktop-index.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": "desktop",
+    "scroll_container": "document / panel",
+    "trigger": "Category tabs",
+    "expected_result": "Diamantes 6, Pases 1, Tarjetas 3, Juegos 15 visible cards",
+    "observed_result": "Diamantes 6, Pases 1, Tarjetas 3, Juegos 15 visible cards",
+    "status": "passed",
+    "preview_evidence": "verified-desktop-games.png",
+    "source_evidence": "source-desktop-catalogo.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": "desktop",
+    "scroll_container": "document / panel",
+    "trigger": "Buscar productos: 341",
+    "expected_result": "Only 341 Diamantes visible",
+    "observed_result": "Only 341 Diamantes visible",
+    "status": "passed",
+    "preview_evidence": "verified-desktop-search.png",
+    "source_evidence": "source-desktop-catalogo.png"
+  },
+  {
+    "route": "/auth",
+    "viewport": "desktop",
+    "scroll_container": "document / panel",
+    "trigger": "Regístrate aquí",
+    "expected_result": "Name, phone, email and password inputs visible; show password toggles type",
+    "observed_result": "Name, phone, email and password inputs visible; show password toggles type",
+    "status": "passed",
+    "preview_evidence": "verified-desktop-signup.png",
+    "source_evidence": "source-desktop-compras.png"
+  },
+  {
+    "route": "/auth",
+    "viewport": "desktop",
+    "scroll_container": "document / panel",
+    "trigger": "¿Olvidaste tu contraseña?",
+    "expected_result": "Recovery email form visible; back control restores previous account view",
+    "observed_result": "Recovery email form visible; back control restores previous account view",
+    "status": "passed",
+    "preview_evidence": "verified-desktop-reset.png",
+    "source_evidence": "source-desktop-compras.png"
+  },
+  {
+    "route": "/compras",
+    "viewport": "desktop",
+    "trigger": "Open path",
+    "expected_result": "/auth?mode=login&redirect=/compras",
+    "observed_result": "Source and preview redirect to sign-in with original redirect path",
+    "status": "passed",
+    "private_content_status": "blocked: original site requires sign-in; no source session available"
+  },
+  {
+    "route": "/perfil",
+    "viewport": "desktop",
+    "trigger": "Open path",
+    "expected_result": "/auth?mode=login&redirect=/perfil",
+    "observed_result": "Source and preview redirect to sign-in with original redirect path",
+    "status": "passed",
+    "private_content_status": "blocked: original site requires sign-in; no source session available"
+  },
+  {
+    "route": "/soporte",
+    "viewport": "desktop",
+    "trigger": "Open path",
+    "expected_result": "/auth?mode=login&redirect=/soporte",
+    "observed_result": "Source and preview redirect to sign-in with original redirect path",
+    "status": "passed",
+    "private_content_status": "blocked: original site requires sign-in; no source session available"
+  },
+  {
+    "route": "/juego/free-fire-latam",
+    "viewport": "desktop",
+    "trigger": "Comprar links",
+    "expected_result": "Preview-origin game path preserving pack query",
+    "observed_result": "All imported links retain preview origin and pack queries; destination page not in initial batch",
+    "status": "destination-preserved",
+    "page_status": "not imported"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "scroll_container": "document / panel",
+    "trigger": "Abrir menú",
+    "expected_result": "Visible side menu with five links, countries, close button; Escape closes and returns focus",
+    "observed_result": "Visible side menu with five links, countries, close button; Escape closes and returns focus",
+    "status": "passed",
+    "preview_evidence": "settled-preview-phone-menu.png",
+    "source_evidence": "source-phone-index.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "scroll_container": "window",
+    "trigger": "Wheel to bottom",
+    "expected_result": "All featured products and game tiles visible; source and preview section positions match",
+    "observed_result": "All featured products and game tiles visible; source and preview section positions match",
+    "status": "passed",
+    "preview_evidence": "settled-preview-phone-bottom.png",
+    "source_evidence": "source-phone-index.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": "phone",
+    "scroll_container": "document / panel",
+    "trigger": "Category tabs",
+    "expected_result": "Diamantes 6, Pases 1, Tarjetas 3, Juegos 15 visible cards",
+    "observed_result": "Diamantes 6, Pases 1, Tarjetas 3, Juegos 15 visible cards",
+    "status": "passed",
+    "preview_evidence": "verified-phone-games.png",
+    "source_evidence": "source-phone-catalogo.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": "phone",
+    "scroll_container": "document / panel",
+    "trigger": "Buscar productos: 341",
+    "expected_result": "Only 341 Diamantes visible",
+    "observed_result": "Only 341 Diamantes visible",
+    "status": "passed",
+    "preview_evidence": "verified-phone-search.png",
+    "source_evidence": "source-phone-catalogo.png"
+  },
+  {
+    "route": "/auth",
+    "viewport": "phone",
+    "scroll_container": "document / panel",
+    "trigger": "Regístrate aquí",
+    "expected_result": "Name, phone, email and password inputs visible; show password toggles type",
+    "observed_result": "Name, phone, email and password inputs visible; show password toggles type",
+    "status": "passed",
+    "preview_evidence": "verified-phone-signup.png",
+    "source_evidence": "source-phone-compras.png"
+  },
+  {
+    "route": "/auth",
+    "viewport": "phone",
+    "scroll_container": "document / panel",
+    "trigger": "¿Olvidaste tu contraseña?",
+    "expected_result": "Recovery email form visible; back control restores previous account view",
+    "observed_result": "Recovery email form visible; back control restores previous account view",
+    "status": "passed",
+    "preview_evidence": "verified-phone-reset.png",
+    "source_evidence": "source-phone-compras.png"
+  },
+  {
+    "route": "/compras",
+    "viewport": "phone",
+    "trigger": "Open path",
+    "expected_result": "/auth?mode=login&redirect=/compras",
+    "observed_result": "Source and preview redirect to sign-in with original redirect path",
+    "status": "passed",
+    "private_content_status": "blocked: original site requires sign-in; no source session available"
+  },
+  {
+    "route": "/perfil",
+    "viewport": "phone",
+    "trigger": "Open path",
+    "expected_result": "/auth?mode=login&redirect=/perfil",
+    "observed_result": "Source and preview redirect to sign-in with original redirect path",
+    "status": "passed",
+    "private_content_status": "blocked: original site requires sign-in; no source session available"
+  },
+  {
+    "route": "/soporte",
+    "viewport": "phone",
+    "trigger": "Open path",
+    "expected_result": "/auth?mode=login&redirect=/soporte",
+    "observed_result": "Source and preview redirect to sign-in with original redirect path",
+    "status": "passed",
+    "private_content_status": "blocked: original site requires sign-in; no source session available"
+  },
+  {
+    "route": "/juego/free-fire-latam",
+    "viewport": "phone",
+    "trigger": "Comprar links",
+    "expected_result": "Preview-origin game path preserving pack query",
+    "observed_result": "All imported links retain preview origin and pack queries; destination page not in initial batch",
+    "status": "destination-preserved",
+    "page_status": "not imported"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "País → Argentina",
+    "expected_result": "Country menu and selected ARS label; original captured prices stay in MXN",
+    "observed_result": "Country selector opens and selected label updates; prices remain unchanged as observed on source",
+    "status": "passed",
+    "preview_evidence": "verified-desktop-country.png"
+  },
+  {
+    "route": "/",
+    "trigger": "Banner 1/2/3",
+    "status": "source-disabled",
+    "observed_result": "Original and imported buttons disabled; no playable video or canvas detected; captured hero remains static"
+  },
+  {
+    "route": "/auth",
+    "trigger": "Account form submissions",
+    "status": "blocked",
+    "next_action": "Connect real account services; imported forms currently report unavailable access without transmitting credentials"
+  }
+]

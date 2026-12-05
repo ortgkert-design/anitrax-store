@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import logo from "@/assets/anitrax_logo.png.asset.json";
+import mascot from "@/assets/mascot_character.jpg.asset.json";
+
+const DURATION = 3200;
+
+export function SplashScreen() {
+  const [progress, setProgress] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+    if (document.documentElement.dataset["splash"] !== "on") {
+      setGone(true);
+      return;
+    }
+
+    const start = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = Math.min(100, Math.round(((t - start) / DURATION) * 100));
+      setProgress(p);
+      if (p < 100) raf = requestAnimationFrame(tick);
+      else {
+        setLeaving(true);
+        setTimeout(() => setGone(true), 600);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  if (gone) return null;
+
+  return (
+    <div
+      role="status"
+      aria-label="Cargando Anitrax Store"
+      className="splash-screen fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden px-6 text-white transition-opacity duration-500"
+      style={{
+        opacity: leaving ? 0 : 1,
+        pointerEvents: leaving ? "none" : "auto",
+        background: "radial-gradient(circle at 50% 35%, #5a0008 0%, #1a0003 45%, #000 80%)",
+      }}
+    >
+      <div className="relative flex items-end justify-center">
+        <img
+          src={logo.url}
+          alt="Anitrax Store"
+          className="h-48 w-48 rounded-full sm:h-60 sm:w-60"
+          style={{ animation: "splash-pop .7s ease-out both, splash-glow 2s ease-in-out infinite" }}
+        />
+        <img
+          src={mascot.url}
+          alt="Mascota de Anitrax"
+          className="absolute -right-16 bottom-0 h-28 w-28 rounded-full border-2 border-red-600 object-cover sm:-right-24 sm:h-36 sm:w-36"
+          style={{ animation: "splash-pop .7s .4s ease-out both, splash-float 2.4s 1.1s ease-in-out infinite" }}
+        />
+      </div>
+
+      <p className="mt-6 text-sm font-bold italic tracking-wide text-white/90" style={{ animation: "splash-pop .6s .3s both" }}>
+        TU JUEGO. TU ESTILO. TU PODER.
+      </p>
+
+      <div className="mt-10 h-3 w-full max-w-sm overflow-hidden rounded-full border border-red-600/70 bg-white/10">
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${progress}%`, background: "linear-gradient(90deg,#8b0000,#ff1a1a)", boxShadow: "0 0 12px #ff1a1a" }}
+        />
+      </div>
+      <p className="mt-3 text-lg font-bold">{progress}%</p>
+      <p className="text-sm text-white/80">Cargando tu experiencia...</p>
+    </div>
+  );
+}

@@ -1,0 +1,202 @@
+[
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/",
+    "screenshot": "/tmp/browser/anitrax/source-desktop-index.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/catalogo",
+    "screenshot": "/tmp/browser/anitrax/source-desktop-catalogo.png"
+  },
+  {
+    "route": "/compras",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/auth?mode=login&redirect=%2Fcompras",
+    "screenshot": "/tmp/browser/anitrax/source-desktop-compras.png"
+  },
+  {
+    "route": "/perfil",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/auth?mode=login&redirect=%2Fperfil",
+    "screenshot": "/tmp/browser/anitrax/source-desktop-perfil.png"
+  },
+  {
+    "route": "/soporte",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/auth?mode=login&redirect=%2Fsoporte",
+    "screenshot": "/tmp/browser/anitrax/source-desktop-soporte.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/",
+    "screenshot": "/tmp/browser/anitrax/source-phone-index.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/catalogo",
+    "screenshot": "/tmp/browser/anitrax/source-phone-catalogo.png"
+  },
+  {
+    "route": "/compras",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/auth?mode=login&redirect=%2Fcompras",
+    "screenshot": "/tmp/browser/anitrax/source-phone-compras.png"
+  },
+  {
+    "route": "/perfil",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/auth?mode=login&redirect=%2Fperfil",
+    "screenshot": "/tmp/browser/anitrax/source-phone-perfil.png"
+  },
+  {
+    "route": "/soporte",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "source",
+    "final_url": "https://anitrax.store/auth?mode=login&redirect=%2Fsoporte",
+    "screenshot": "/tmp/browser/anitrax/source-phone-soporte.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/",
+    "screenshot": "/tmp/browser/anitrax/preview-desktop-index.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/catalogo",
+    "screenshot": "/tmp/browser/anitrax/preview-desktop-catalogo.png"
+  },
+  {
+    "route": "/compras",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/compras",
+    "screenshot": "/tmp/browser/anitrax/preview-desktop-compras.png"
+  },
+  {
+    "route": "/perfil",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/perfil",
+    "screenshot": "/tmp/browser/anitrax/preview-desktop-perfil.png"
+  },
+  {
+    "route": "/soporte",
+    "viewport": {
+      "width": 1280,
+      "height": 1800
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/soporte",
+    "screenshot": "/tmp/browser/anitrax/preview-desktop-soporte.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/",
+    "screenshot": "/tmp/browser/anitrax/preview-phone-index.png"
+  },
+  {
+    "route": "/catalogo",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/catalogo",
+    "screenshot": "/tmp/browser/anitrax/preview-phone-catalogo.png"
+  },
+  {
+    "route": "/compras",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/compras",
+    "screenshot": "/tmp/browser/anitrax/preview-phone-compras.png"
+  },
+  {
+    "route": "/perfil",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/perfil",
+    "screenshot": "/tmp/browser/anitrax/preview-phone-perfil.png"
+  },
+  {
+    "route": "/soporte",
+    "viewport": {
+      "width": 360,
+      "height": 644
+    },
+    "kind": "preview",
+    "final_url": "http://localhost:8080/soporte",
+    "screenshot": "/tmp/browser/anitrax/preview-phone-soporte.png"
+  }
+]
