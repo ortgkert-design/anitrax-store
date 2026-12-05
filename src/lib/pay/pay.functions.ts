@@ -70,8 +70,16 @@ export const requestPayPlan = createServerFn({ method: 'POST' }).middleware([req
     if (r.error) throw new Error(r.error.message); return r.data;
   });
 export const getPayAdminOverview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const r = await context.supabase.rpc('pay_admin_overview');
-  if (r.error) throw new Error(r.error.message); return r.data as any;
+  const db = context.supabase;
+  const role = await db.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+  if (role.error || role.data !== true) throw new Error('Acceso denegado');
+  const [requests, accounts] = await Promise.all([
+    db.from('finance_requests').select('*').eq('module', 'pay').order('created_at', { ascending: false }),
+    db.from('finance_pay_accounts').select('*').order('created_at', { ascending: false }),
+  ]);
+  logPayReadError('admin finance_requests pay', requests.error);
+  logPayReadError('admin finance_pay_accounts', accounts.error);
+  return { requests: requests.data ?? [], accounts: accounts.data ?? [] };
 });
 export const reviewPayRequest = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(v => z.object({ request: z.uuid(), approve: z.boolean(), resolution: z.string().max(1000).default('') }).parse(v))
