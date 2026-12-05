@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { maintenanceOptions } from '@/lib/maintenance-queries';
-import { canAccessStore } from '@/lib/maintenance';
 import { useStore } from './StoreProvider';
 import logo from '@/assets/anitrax_logo.png.asset.json';
 import mascot from '@/assets/mascot_character.jpg.asset.json';
@@ -20,7 +19,8 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState('');
   const path = useLocation({ select: l => l.pathname });
   const navigate = useNavigate();
-  const allowed = !!data && !error && canAccessStore(data.enabled, data.isAdmin);
+  const maintenanceActive = data?.enabled === true && data.isAdmin !== true && !error;
+  const allowed = !maintenanceActive;
   useEffect(() => {
     if (!allowed || path !== '/mantenimiento') return;
     navigate({ to: data?.isAdmin ? '/admin' : '/', replace: true });

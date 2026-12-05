@@ -20,21 +20,27 @@ export function SplashScreen() {
 
     setGone(false);
 
-    const start = performance.now();
-    let raf = 0;
+    const start = Date.now();
     let fadeTimer = 0;
-    const tick = (t: number) => {
-      const p = Math.min(100, Math.round(((t - start) / DURATION) * 100));
-      setProgress(p);
-      if (p < 100) raf = requestAnimationFrame(tick);
-      else {
-        setLeaving(true);
-        fadeTimer = window.setTimeout(() => setGone(true), FADE_DURATION);
-      }
+    let interval = 0;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      window.clearInterval(interval);
+      setProgress(100);
+      setLeaving(true);
+      fadeTimer = window.setTimeout(() => setGone(true), FADE_DURATION);
     };
-    raf = requestAnimationFrame(tick);
+    interval = window.setInterval(() => {
+      const p = Math.min(100, Math.round(((Date.now() - start) / DURATION) * 100));
+      setProgress(p);
+      if (p >= 100) finish();
+    }, 50);
+    const hardStop = window.setTimeout(finish, 4000);
     return () => {
-      cancelAnimationFrame(raf);
+      window.clearInterval(interval);
+      window.clearTimeout(hardStop);
       window.clearTimeout(fadeTimer);
     };
   }, []);
