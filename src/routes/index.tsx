@@ -150,47 +150,16 @@ function ImportedSectionProductosDestacados() {
   return (
     <section className="mx-auto max-w-5xl px-4 pt-5 sm:px-6" aria-labelledby="destacados-heading">
       <div className="mb-3.5 flex items-center justify-between gap-2">
-        <h2 className={"flex items-center gap-2 whitespace-nowrap \x66ont-display text-lg font-bold tracking-wide text-foreground sm:text-2xl"} id="destacados-heading"><svg className="h-5 w-5 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /><path d="M5 21h14" /></svg>Productos Destacados</h2>
-        <a className={"inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold uppercase tracking-wide text-primary \x68over:\x75nderline"} href="/catalogo">Ver todo <svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+        <h2 className="flex items-center gap-2 whitespace-nowrap font-display text-lg font-bold tracking-wide text-foreground sm:text-2xl" id="destacados-heading">
+          <svg className="h-5 w-5 shrink-0 text-accent" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /><path d="M5 21h14" /></svg>
+          Productos destacados
+        </h2>
+        <Link className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold uppercase tracking-wide text-primary hover:underline" to="/catalogo" search={{ cat: "todo", product: undefined }}>
+          Ver todo
+          <svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <a className={"glass-card group flex flex-col justify-between p-3.5 transition \x68over:\x62order-primary \x68over:\x73hadow-glow"} href="/juego/free-fire-latam">
-          <div className="relative mx-auto mb-2 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-            <div className={"pointer-events-none absolute inset-3 rounded-full \x62g-primary/\x320 \x62lur-2xl"} />
-            <img className={"relative h-full w-full object-contain mix-blend-lighten transition-transform duration-300 \x67roup-hover:\x73cale-105 [-webkit-user-drag:none]"} src="/site-assets/f891988db8690dfd.png" alt="Diamantes Free Fire" width="256" height="256" />
-          </div>
-          <h3 className={"text-center \x66ont-display text-sm font-bold leading-tight text-foreground sm:text-base"}>Diamantes Free Fire</h3>
-          <p className="mt-1 text-center text-xs font-medium text-muted-foreground">desde $15 MXN</p>
-          <span className={"btn-brand press mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold \x73hadow-glow sm:text-sm"}>Comprar <svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
-        </a>
-        <a className={"glass-card group flex flex-col justify-between p-3.5 transition \x68over:\x62order-primary \x68over:\x73hadow-glow"} href="/juego/free-fire-latam?pack=booyah">
-          <div className="relative mx-auto mb-2 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-            <div className={"pointer-events-none absolute inset-3 rounded-full \x62g-primary/\x320 \x62lur-2xl"} />
-            <img className={"relative h-full w-full object-contain mix-blend-lighten transition-transform duration-300 \x67roup-hover:\x73cale-105 [-webkit-user-drag:none]"} src="/site-assets/675df43f865ee844.png" alt="Pases y Eventos" width="256" height="256" />
-          </div>
-          <h3 className={"text-center \x66ont-display text-sm font-bold leading-tight text-foreground sm:text-base"}>Pases y Eventos</h3>
-          <p className="mt-1 text-center text-xs font-medium text-muted-foreground">desde $43 MXN</p>
-          <span className={"btn-brand press mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold \x73hadow-glow sm:text-sm"}>Comprar <svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
-        </a>
-        <a className={"glass-card group flex flex-col justify-between p-3.5 transition \x68over:\x62order-primary \x68over:\x73hadow-glow"} href="/catalogo?cat=tarjetas">
-          <div className="relative mx-auto mb-2 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-            <div className={"pointer-events-none absolute inset-3 rounded-full \x62g-primary/\x320 \x62lur-2xl"} />
-            <img className={"relative h-full w-full object-contain mix-blend-lighten transition-transform duration-300 \x67roup-hover:\x73cale-105 [-webkit-user-drag:none]"} src="/site-assets/d795e4057559f7ca.png" alt="Tarjetas Semanales" width="256" height="256" />
-          </div>
-          <h3 className={"text-center \x66ont-display text-sm font-bold leading-tight text-foreground sm:text-base"}>Tarjetas Semanales</h3>
-          <p className="mt-1 text-center text-xs font-medium text-muted-foreground">desde $9 MXN</p>
-          <span className={"btn-brand press mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold \x73hadow-glow sm:text-sm"}>Comprar <svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
-        </a>
-        <a className={"glass-card group flex flex-col justify-between p-3.5 transition \x68over:\x62order-primary \x68over:\x73hadow-glow"} href="/juego/free-fire-latam?pack=d2398">
-          <div className="relative mx-auto mb-2 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-            <div className={"pointer-events-none absolute inset-3 rounded-full \x62g-primary/\x320 \x62lur-2xl"} />
-            <img className={"relative h-full w-full object-contain mix-blend-lighten transition-transform duration-300 \x67roup-hover:\x73cale-105 [-webkit-user-drag:none]"} src="/site-assets/22689307c610bd86.png" alt="Packs Populares" width="256" height="256" />
-          </div>
-          <h3 className={"text-center \x66ont-display text-sm font-bold leading-tight text-foreground sm:text-base"}>Packs Populares</h3>
-          <p className="mt-1 text-center text-xs font-medium text-muted-foreground">desde $123 MXN</p>
-          <span className={"btn-brand press mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold \x73hadow-glow sm:text-sm"}>Comprar <svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
-        </a>
-      </div>
+      <ProductGrid featured />
     </section>
   );
 }
