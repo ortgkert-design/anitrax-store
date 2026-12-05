@@ -86,6 +86,31 @@ export const verifyCheckoutIdentity = createServerFn({ method: 'POST' })
     }
   });
 
+export const saveFreeFireVerification = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(v => z.object({ uid: freeFireLookupSchema.shape.uid, region: freeFireRegionSchema.optional() }).parse(v))
+  .handler(async ({ context, data }) => {
+    try {
+      const regions = data.region ? [data.region] : (['br', 'sg', 'ind'] as const);
+      const attempts = await Promise.allSettled(regions.map(async region => {
+        const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region }, rateKey('saved-profile', context.userId));
+        return extractPlayerIdentity(raw, data.uid, region);
+      }));
+      const success = attempts.find(attempt => attempt.status === 'fulfilled');
+      if (success?.status !== 'fulfilled') {
+        const failure = attempts.find(attempt => attempt.status === 'rejected');
+        throw failure?.reason ?? new Error('No se encontró información para ese LD.');
+      }
+      const player = success.value;
+      const saved = await context.supabase.from('free_fire_verifications').insert({ user_id: context.userId, uid: player.uid, region: player.region, nickname: player.nickname, context: 'saved' });
+      if (saved.error) throw new Error('No se pudo guardar este LD.');
+      return { ok: true as const, player };
+    } catch (error) {
+      if (error instanceof Error && error.message === 'No se pudo guardar este LD.') throw error;
+      throw new Error(JSON.stringify(publicFreeFireError(error)));
+    }
+  });
+
 export const getFreeFireAdminStatus = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
