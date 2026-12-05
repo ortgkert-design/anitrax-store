@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, ShieldCheck, Zap } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -20,6 +21,11 @@ type ProductGroup = {
   title: string;
   description: string;
   matches: (value: string) => boolean;
+};
+
+type ProductGroupWithItems = ProductGroup & {
+  products: Array<{ id: string; name: string }>;
+  productIds: string[];
 };
 
 const productGroups: ProductGroup[] = [
@@ -61,18 +67,64 @@ function productSearchValue(product: { name: string; category_id: string }, cate
   return normalize(`${product.name} ${category?.name ?? ""} ${category?.slug ?? ""}`);
 }
 
+function ProductGroupSection({ group }: { group: ProductGroupWithItems }) {
+  const [selectedId, setSelectedId] = useState(group.productIds[0] ?? "");
+  const activeId = group.productIds.includes(selectedId) ? selectedId : (group.productIds[0] ?? "");
+
+  return (
+    <section aria-labelledby={`${group.id}-heading`}>
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div>
+          <h3 id={`${group.id}-heading`} className="font-display text-xl font-bold text-foreground sm:text-2xl">
+            {group.title}
+          </h3>
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{group.description}</p>
+        </div>
+        <span className="shrink-0 text-xs font-semibold text-muted-foreground">
+          {group.products.length} {group.products.length === 1 ? "producto" : "productos"}
+        </span>
+      </div>
+      {group.products.length ? (
+        <>
+          <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="tablist" aria-label={`Productos de ${group.title}`}>
+            {group.products.map((product) => {
+              const selected = product.id === activeId;
+              return (
+                <button
+                  key={product.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setSelectedId(product.id)}
+                  className={`min-h-11 rounded-xl border px-3 py-2 text-left text-sm font-bold transition ${selected ? "border-primary bg-primary/15 text-foreground shadow-glow" : "border-border/70 bg-card/60 text-muted-foreground hover:border-primary/60 hover:text-foreground"}`}
+                >
+                  <span className="line-clamp-2">{product.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          <ProductGrid productIds={activeId ? [activeId] : []} featuredStyle />
+        </>
+      ) : (
+        <div className="catalog-empty-state">
+          <p>Los productos de esta sección aparecerán cuando se activen en administración.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function FreeFirePage() {
   const { data } = useSuspenseQuery(catalogOptions);
-  const groups = productGroups
-    .map((group) => ({
-      ...group,
-      productIds: data.products
-        .filter((product) =>
-          product.active !== false &&
-          group.matches(productSearchValue(product, data.categories)),
-        )
-        .map((product) => product.id),
-    }));
+  const groups: ProductGroupWithItems[] = productGroups.map((group) => {
+    const products = data.products
+      .filter((product) =>
+        product.active !== false &&
+        group.matches(productSearchValue(product, data.categories)),
+      )
+      .map((product) => ({ id: product.id, name: product.name }));
+    return { ...group, products, productIds: products.map((product) => product.id) };
+  });
 
   return (
     <>
@@ -131,28 +183,8 @@ function FreeFirePage() {
             <p className="mt-2 text-sm text-muted-foreground">Productos reales del catálogo, con precio, imagen y disponibilidad actualizados.</p>
           </div>
           <div className="space-y-8">
-            {groups.map((group) => (
-              <section key={group.id} aria-labelledby={`${group.id}-heading`}>
-                <div className="mb-3 flex items-end justify-between gap-3">
-                  <div>
-                    <h3 id={`${group.id}-heading`} className="font-display text-xl font-bold text-foreground sm:text-2xl">
-                      {group.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{group.description}</p>
-                  </div>
-                  <span className="shrink-0 text-xs font-semibold text-muted-foreground">
-                    {group.productIds.length} {group.productIds.length === 1 ? "producto" : "productos"}
-                  </span>
-                </div>
-                <ProductGrid productIds={group.productIds} featuredStyle />
-              </section>
-            ))}
+            {groups.map((group) => <ProductGroupSection key={group.id} group={group} />)}
           </div>
-          {!groups.length && (
-            <div className="catalog-empty-state">
-              <p>Los productos de Free Fire aparecerán aquí cuando estén activos en el catálogo.</p>
-            </div>
-          )}
         </section>
 
         <section className="mt-8 grid gap-3 rounded-2xl border border-border/70 bg-card/60 p-4 text-sm sm:grid-cols-3">
