@@ -98,12 +98,21 @@ export function ProductGrid({
         const inCart = cachedItem?.quantity ?? 0;
 
         return (
-          <article id={`product-${p.id}`} key={p.id} className="product-card product-card--premium">
+          <article
+            id={`product-${p.id}`}
+            key={p.id}
+            className={`product-card product-card--premium ${featured ? "product-card--featured" : ""}`}
+          >
             <div className="product-card__media">
               <span className="product-card__category">
                 <Tag aria-hidden="true" />
                 {productCategory}
               </span>
+              {featured && (
+                <span className="product-card__featured-badge">
+                  <Sparkles aria-hidden="true" /> Destacado
+                </span>
+              )}
               {p.on_sale && (
                 <span className="product-card__sale">
                   <Sparkles aria-hidden="true" /> Oferta
