@@ -137,7 +137,7 @@ function retryAfter(response: Response, body: unknown): number | undefined {
 }
 
 function ensureServerSecret(): string {
-  const key = process.env['FFC_API_KEY']?.trim();
+  const key = process.env['FFC_API_KEY']?.trim() || process.env['FF_API_KEY']?.trim();
   if (!key) {
     rememberError('MISSING_KEY');
     throw new FreeFireError('La integración de Free Fire todavía no tiene configurada su clave.', 'MISSING_KEY');
@@ -148,12 +148,12 @@ function ensureServerSecret(): string {
 export async function callFreeFire(query: FreeFireQuery, rateKey: string): Promise<FreeFireJson> {
   const parsed = freeFireQuerySchema.parse(query);
   const apiKey = ensureServerSecret();
-  rateLimit(rateKey);
   const url = `${FREE_FIRE_API_BASE}/${parsed.endpoint}?${queryString(parsed)}`;
   const cacheKey = `${parsed.endpoint}:${queryString(parsed)}`;
   const cached = responseCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached.value;
   if (cached) responseCache.delete(cacheKey);
+  rateLimit(rateKey);
   totalRequests += 1;
 
   const controller = new AbortController();
@@ -173,7 +173,13 @@ export async function callFreeFire(query: FreeFireQuery, rateKey: string): Promi
     }
     const body = await readJson(response);
     if (!response.ok) {
-      const providerCode = typeof body === 'object' && body !== null && !Array.isArray(body) && 'code' in body && typeof body['code'] === 'string' ? body['code'] : undefined;
+      const providerCode = (() => {
+        if (typeof body !== 'object' || body === null || Array.isArray(body)) return undefined;
+        if ('code' in body && typeof body['code'] === 'string') return body['code'];
+        const errorBody = body['error'];
+        if (typeof errorBody === 'object' && errorBody !== null && !Array.isArray(errorBody) && 'code' in errorBody && typeof errorBody['code'] === 'string') return errorBody['code'];
+        return undefined;
+      })();
       const mapped = providerMessage(providerCode, response.status);
       const wait = retryAfter(response, body);
       rememberError(providerCode ?? `HTTP_${response.status}`, parsed.endpoint);
@@ -195,19 +201,22 @@ export async function callFreeFire(query: FreeFireQuery, rateKey: string): Promi
 }
 
 export function extractPlayerIdentity(value: FreeFireJson, requestedUid: string, region: FreeFireRegion) {
-  const root = typeof value === 'object' && value !== null && !Array.isArray(value) ? value as { [key: string]: FreeFireJson } : {};
-  const basic = typeof root['basicInfo'] === 'object' && root['basicInfo'] !== null && !Array.isArray(root['basicInfo']) ? root['basicInfo'] as { [key: string]: FreeFireJson } : {};
-  const accountId = typeof basic['accountId'] === 'string' ? basic['accountId'] : requestedUid;
+  const response = typeof value === 'object' && value !== null && !Array.isArray(value) ? value as { [key: string]: FreeFireJson } : {};
+  const nested = typeof response['data'] === 'object' && response['data'] !== null && !Array.isArray(response['data']) ? response['data'] as { [key: string]: FreeFireJson } : response;
+  const basic = typeof nested['basicInfo'] === 'object' && nested['basicInfo'] !== null && !Array.isArray(nested['basicInfo']) ? nested['basicInfo'] as { [key: string]: FreeFireJson } : {};
+  const accountId = typeof basic['accountId'] === 'string' || typeof basic['accountId'] === 'number' ? String(basic['accountId']) : requestedUid;
   const nickname = typeof basic['nickname'] === 'string' ? basic['nickname'].trim() : '';
   if (!nickname || !accountId) {
     throw new FreeFireError('No se encontró un jugador con ese UID y región.', 'PLAYER_NOT_FOUND', { providerCode: 'RES_001', status: 404 });
   }
-  return { uid: accountId, nickname, region, info: value };
+  const returnedRegion = typeof basic['region'] === 'string' ? basic['region'].toLowerCase() : '';
+  const normalizedRegion = returnedRegion === 'sg' || returnedRegion === 'ind' || returnedRegion === 'br' ? returnedRegion : region;
+  return { uid: accountId, nickname, region: normalizedRegion, info: value };
 }
 
 export function getFreeFireRuntimeStatus() {
   return {
-    configured: Boolean(process.env['FFC_API_KEY']?.trim()),
+    configured: Boolean(process.env['FFC_API_KEY']?.trim() || process.env['FF_API_KEY']?.trim()),
     totalRequests,
     cacheEntries: responseCache.size,
     errors: errorHistory.map(item => ({ ...item })),

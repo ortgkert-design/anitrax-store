@@ -15,14 +15,17 @@ export const lookupFreeFire = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     try {
       const regions = data.region ? [data.region] : (['br', 'sg', 'ind'] as const);
-      const attempts = await Promise.allSettled(regions.map(async region => {
-        const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region }, rateKey('lookup'));
-        return { raw, player: extractPlayerIdentity(raw, data.uid, region) };
-      }));
-      const success = attempts.find(attempt => attempt.status === 'fulfilled');
-      if (success?.status === 'fulfilled') return { ok: true as const, player: success.value.player, raw: success.value.raw };
-      const failure = attempts.find(attempt => attempt.status === 'rejected');
-      throw failure?.reason ?? new Error('No se encontró información para ese LD.');
+      let lastError: unknown;
+      for (const region of regions) {
+        try {
+          const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region }, rateKey('lookup'));
+          return { ok: true as const, player: extractPlayerIdentity(raw, data.uid, region), raw };
+        } catch (error) {
+          lastError = error;
+          if (error instanceof Error && /límite|cuota|clave|integración|proveedor|disponible/i.test(error.message)) throw error;
+        }
+      }
+      throw lastError ?? new Error('No se encontró información para ese LD.');
     } catch (error) {
       throw new Error(JSON.stringify(publicFreeFireError(error)));
     }
@@ -92,16 +95,19 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
   .handler(async ({ context, data }) => {
     try {
       const regions = data.region ? [data.region] : (['br', 'sg', 'ind'] as const);
-      const attempts = await Promise.allSettled(regions.map(async region => {
-        const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region }, rateKey('saved-profile', context.userId));
-        return extractPlayerIdentity(raw, data.uid, region);
-      }));
-      const success = attempts.find(attempt => attempt.status === 'fulfilled');
-      if (success?.status !== 'fulfilled') {
-        const failure = attempts.find(attempt => attempt.status === 'rejected');
-        throw failure?.reason ?? new Error('No se encontró información para ese LD.');
+      let player: ReturnType<typeof extractPlayerIdentity> | undefined;
+      let lastError: unknown;
+      for (const region of regions) {
+        try {
+          const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region }, rateKey('saved-profile', context.userId));
+          player = extractPlayerIdentity(raw, data.uid, region);
+          break;
+        } catch (error) {
+          lastError = error;
+          if (error instanceof Error && /límite|cuota|clave|integración|proveedor|disponible/i.test(error.message)) throw error;
+        }
       }
-      const player = success.value;
+      if (!player) throw lastError ?? new Error('No se encontró información para ese LD.');
       const existing = await context.supabase
         .from('free_fire_verifications')
         .select('uid,region,nickname,details')
