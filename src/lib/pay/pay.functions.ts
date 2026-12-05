@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { payOverviewSchema, payPlanRequestSchema, payRequestSchema } from './pay-schema';
 
+function logPayReadError(scope: string, error: { message?: string } | null) {
+  if (error) console.error(`[PAY] ${scope}: ${error.message ?? 'database read failed'}`);
+}
+
 export const getPayOverview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const db = context.supabase;
   const [module, customer, tiers, plans] = await Promise.all([
@@ -11,10 +15,24 @@ export const getPayOverview = createServerFn({ method: 'POST' }).middleware([req
     db.from('finance_pay_tiers').select('*').eq('enabled', true).order('max_credit_mxn'),
     db.from('finance_pay_plans').select('*').is('customer_id', null).eq('enabled', true).order('code'),
   ]);
-  if (module.error || customer.error || tiers.error || plans.error) throw new Error('No se pudo cargar ANITRAX PAY');
+  logPayReadError('finance_modules', module.error);
+  logPayReadError('finance_customers', customer.error);
+  logPayReadError('finance_pay_tiers', tiers.error);
+  logPayReadError('finance_pay_plans', plans.error);
 
-  const empty = { enabled: module.data?.enabled === true, account: null, tier: null, tiers: tiers.data ?? [], plans: plans.data ?? [], contracts: [], installments: [], requests: [] };
-  if (!customer.data) return payOverviewSchema.parse(empty);
+  const tierRows = tiers.data ?? [];
+  const planRows = plans.data ?? [];
+  const base = {
+    enabled: module.data?.enabled === true,
+    account: null,
+    tier: null,
+    tiers: tierRows,
+    plans: planRows,
+    contracts: [],
+    installments: [],
+    requests: [],
+  };
+  if (customer.error || !customer.data) return payOverviewSchema.parse(base);
 
   const [account, contracts, installments, requests] = await Promise.all([
     db.from('finance_pay_accounts').select('*').eq('customer_id', customer.data.id).eq('currency', 'MXN').maybeSingle(),
@@ -22,15 +40,19 @@ export const getPayOverview = createServerFn({ method: 'POST' }).middleware([req
     db.from('finance_pay_installments').select('*').eq('customer_id', customer.data.id).order('due_at', { ascending: true, nullsFirst: false }).order('installment_number'),
     db.from('finance_requests').select('*').eq('customer_id', customer.data.id).eq('module', 'pay').order('created_at', { ascending: false }),
   ]);
-  if (account.error || contracts.error || installments.error || requests.error) throw new Error('No se pudo cargar tu cuenta PAY');
-  const tierCode = account.data?.tier ?? null;
-  const tier = tiers.data?.find(item => item.code === tierCode) ?? null;
+  logPayReadError('finance_pay_accounts', account.error);
+  logPayReadError('finance_pay_plans customer', contracts.error);
+  logPayReadError('finance_pay_installments', installments.error);
+  logPayReadError('finance_requests pay', requests.error);
+
+  const accountRow = account.data ?? null;
+  const tier = tierRows.find(item => item.code === accountRow?.tier) ?? null;
   return payOverviewSchema.parse({
     enabled: module.data?.enabled === true,
-    account: account.data,
+    account: accountRow,
     tier,
-    tiers: tiers.data ?? [],
-    plans: plans.data ?? [],
+    tiers: tierRows,
+    plans: planRows,
     contracts: contracts.data ?? [],
     installments: installments.data ?? [],
     requests: requests.data ?? [],
