@@ -17,7 +17,6 @@ import {StoreHeader,StoreNav} from '@/components/StoreShell';
 import {Toaster} from '@/components/ui/sonner';
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SplashScreen } from "../components/SplashScreen";
 import { MaintenanceGate } from '@/components/MaintenanceGate';
 import { getMaintenance } from '@/lib/maintenance.functions';
 import { canAccessStore } from '@/lib/maintenance';
@@ -149,7 +148,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <StoreProvider><MaintenanceGate><StoreHeader/><Outlet/><StoreNav/><SplashScreen/></MaintenanceGate><Toaster/></StoreProvider>
+      <StoreProvider><MaintenanceGate><StoreHeader/><Outlet/><StoreNav/></MaintenanceGate><Toaster/></StoreProvider>
     </QueryClientProvider>
   );
 }

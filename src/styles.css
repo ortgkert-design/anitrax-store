@@ -273,7 +273,6 @@
 
 @keyframes splash-pop { from { opacity: 0; transform: translateY(12px) scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes splash-glow { 0%,100% { filter: drop-shadow(0 0 12px rgb(255 30 30 / .6)); } 50% { filter: drop-shadow(0 0 32px rgb(255 30 30 / .95)); } }
-@keyframes splash-fill { from { width: 0%; } to { width: 100%; } }
 @keyframes splash-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 /* Commerce inherits the captured brand palette across every page. */
 :root,.dark {--background:oklch(.10 .008 20);--foreground:oklch(.97 .005 20);--card:oklch(.15 .012 20);--card-foreground:var(--foreground);--primary:oklch(.55 .24 25);--primary-foreground:oklch(.98 0 0);--secondary:oklch(.2 .01 20);--secondary-foreground:var(--foreground);--muted:oklch(.2 .01 20);--muted-foreground:oklch(.73 .01 20);--accent:oklch(.24 .03 20);--accent-foreground:var(--foreground);--popover:var(--card);--popover-foreground:var(--foreground);--border:oklch(.28 .045 22);--input:var(--border);--ring:var(--primary);--destructive:oklch(.65 .21 25);--destructive-foreground:var(--foreground);--radius:.5rem}
