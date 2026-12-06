@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/cron/provider-stock")({
         if (!isAuthorized(request)) return new Response("Unauthorized", { status: 401 });
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const summary = await syncProviderStock(supabaseAdmin);
+          const summary = await syncProviderStock(supabaseAdmin, { force: true });
           return Response.json({ ok: true, summary, synced_at: new Date().toISOString() });
         } catch (error) {
           console.error("[PROVIDER STOCK] sync failed", error);
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/cron/provider-stock")({
         if (!isAuthorized(request)) return new Response("Unauthorized", { status: 401 });
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const summary = await syncProviderStock(supabaseAdmin);
+          const summary = await syncProviderStock(supabaseAdmin, { force: true });
           return Response.json({ ok: true, summary, synced_at: new Date().toISOString() });
         } catch (error) {
           console.error("[PROVIDER STOCK] sync failed", error);

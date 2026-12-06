@@ -57,8 +57,17 @@ async function mappingsFor(db: any, provider?: StockProvider) {
  * Reads provider catalogs server-side and mirrors only availability locally.
  * It never creates orders and fails closed when an item disappears from a catalog.
  */
-export async function syncProviderStock(db: any) {
+export async function syncProviderStock(db: any, options: { force?: boolean } = {}) {
   const mappings = await mappingsFor(db);
+  if (!options.force && mappings.length > 0) {
+    const now = Date.now();
+    const fresh = mappings.every((mapping) => {
+      const value = mapping.metadata?.["stock_synced_at"];
+      const timestamp = typeof value === "string" ? Date.parse(value) : Number.NaN;
+      return Number.isFinite(timestamp) && now - timestamp < 5 * 60 * 1000;
+    });
+    if (fresh) return [];
+  }
   const grouped = new Map<StockProvider, Mapping[]>();
   for (const mapping of mappings) {
     const rows = grouped.get(mapping.provider) ?? [];
