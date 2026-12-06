@@ -84,6 +84,15 @@ export type CentralOneOrderRequest = {
   note?: string;
 };
 
+export type CentralOneOrderResponse = {
+  id?: string;
+  order?: { id?: string; reference_code?: string; status?: string };
+  status?: string;
+  reference_code?: string;
+  request_id?: string;
+  [key: string]: unknown;
+};
+
 export class CentralOneConfigurationError extends Error {
   constructor(message = "Central One no está configurado en el servidor") {
     super(message);
@@ -260,11 +269,6 @@ export function getCentralOneAvailability(item: CentralOneCatalogItem) {
   };
 }
 
-/**
- * Construye el cuerpo exacto para una futura compra, pero deliberadamente no lo envía.
- * La integración con checkout queda bloqueada hasta persistir provider_order_id,
- * idempotencia, estados y webhooks en la base de datos.
- */
 export function buildCentralOneOrderRequest(input: {
   productId: string;
   playerId: string;
@@ -289,6 +293,27 @@ export function buildCentralOneOrderRequest(input: {
   };
   assertJsonSize(request, 16 * 1024);
   return request;
+}
+
+/** Crea un pedido de Central One; solo debe llamarse desde el backend de entregas. */
+export async function createCentralOneOrder(input: {
+  productId: string;
+  playerId: string;
+  orderId: string;
+  expectedUnitPrice?: number;
+  note?: string;
+}) {
+  const payload = buildCentralOneOrderRequest(input);
+  return centralOneRequest<CentralOneOrderResponse>("POST", "/orders", payload, {
+    "Idempotency-Key": createCentralOneIdempotencyKey(input.orderId),
+  });
+}
+
+/** Consulta un pedido ya creado sin volver a cobrar ni crear otro pedido. */
+export async function getCentralOneOrder(providerOrderId: string) {
+  const id = providerOrderId.trim();
+  if (!id) throw new Error("El identificador externo de Central One es obligatorio");
+  return centralOneRequest<CentralOneOrderResponse>("GET", `/orders/${encodeURIComponent(id)}`);
 }
 
 export function createCentralOneIdempotencyKey(orderId: string) {

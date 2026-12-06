@@ -20,3 +20,7 @@
 - [x] La integración fue probada con una API key real mediante `/info`: el proveedor devolvió UID `123456789`, región `br`, nickname `chfjdjs` y `basicInfo`.
 - [ ] El checkout compacto muestra primero el LD y su ficha, después los productos y el total; la consulta no se repite al guardar LDs y deja de mostrar carga después de 12 segundos.
 - [ ] La selección de transferencia, OXXO, Zelle o Binance abre un segundo paso con instrucciones, referencia y carga privada de ticket antes de enviar el comprobante a revisión.
+- [ ] Las órdenes íntegramente pagadas se encolan en una tabla de entregas separada del estado de pago, con una fila idempotente por artículo/proveedor, RLS de lectura por propietario y escritura exclusivamente mediante RPC/server-side.
+- [ ] Hexz queda conectado únicamente para Pase Booyah con clave estable, estados persistentes, reintentos seguros y mensaje fijo de entrega; no se envía ningún POST mientras falte el ID de catálogo o el interruptor explícito de producción.
+- [ ] Central One queda conectado únicamente para diamantes y fragmentos después de confirmar su endpoint de creación, clave, mapeos externos y estados; no se inventan SKUs ni se consume saldo durante las pruebas.
+- [ ] El checkout con WALLET y la confirmación manual administrativa disparan la preparación de entrega sin modificar PAY, POINTS ni el ledger; la entrega y el pago se muestran como estados independientes.

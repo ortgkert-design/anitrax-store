@@ -88,10 +88,6 @@ function getConfig() {
       "Configura HEXZ_API_KEY o HEXZ_KEY_ID junto con HEXZ_SECRET en el servidor",
     );
   }
-  if (!productId) {
-    throw new HexzConfigurationError("Configura HEXZ_BOOYAH_PRODUCT_ID en el servidor");
-  }
-
   return { fullKey, keyId, secret, productId };
 }
 
@@ -115,7 +111,7 @@ function signedHeaders(method: string, path: string, raw: string, keyId: string,
   };
 }
 
-async function hexzRequest<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+async function hexzRequest<T>(method: "GET" | "POST", path: string, body?: unknown, extraHeaders: Record<string, string> = {}): Promise<T> {
   const config = getConfig();
   const raw = rawBody(body);
   const headers =
@@ -125,6 +121,7 @@ async function hexzRequest<T>(method: "GET" | "POST", path: string, body?: unkno
           "Content-Type": "application/json",
           Authorization: `Bearer ${config.fullKey}`,
         };
+  Object.assign(headers, extraHeaders);
 
   const request: RequestInit = {
     method,
@@ -169,6 +166,7 @@ export async function createHexzBooyahOrder(input: {
   playerId: string;
   idempotencyKey: string;
   note: string;
+  productId?: string | undefined;
 }) {
   const config = getConfig();
   if (process.env["HEXZ_AUTO_PURCHASE_ENABLED"] !== "true") {
@@ -179,11 +177,15 @@ export async function createHexzBooyahOrder(input: {
   if (!/^.{8,255}$/.test(input.idempotencyKey)) {
     throw new Error("Idempotency-Key inválida para Hexz");
   }
+  const productId = input.productId?.trim() || config.productId;
+  if (!productId) {
+    throw new HexzConfigurationError("Configura el product_id de Pase Booyah en el mapeo del producto");
+  }
 
   const payload: HexzOrderRequest = {
     items: [
       {
-        catalog_item_id: config.productId,
+        catalog_item_id: productId,
         quantity: 1,
         target_payload: { player_id: input.playerId },
         gift_message: BOOYAH_GIFT_MESSAGE,
@@ -193,7 +195,16 @@ export async function createHexzBooyahOrder(input: {
     on_failure: "retry",
   };
 
-  return hexzRequest<HexzOrderResponse>("POST", `${HEXZ_API_PREFIX}/orders`, payload);
+  return hexzRequest<HexzOrderResponse>("POST", `${HEXZ_API_PREFIX}/orders`, payload, {
+    "Idempotency-Key": input.idempotencyKey,
+  });
+}
+
+/** Consulta un pedido ya enviado sin volver a crearlo ni afectar el saldo. */
+export async function getHexzOrder(providerOrderId: string) {
+  const id = providerOrderId.trim();
+  if (!id) throw new Error("El identificador externo de Hexz es obligatorio");
+  return hexzRequest<HexzOrderResponse>("GET", `${HEXZ_API_PREFIX}/orders/${encodeURIComponent(id)}`);
 }
 
 export function isBooyahProductName(name: string) {

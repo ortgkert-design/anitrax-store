@@ -29,3 +29,11 @@ El checkout conservará su RPC existente, pero la validación nueva se realizar�
 - **Tipografía:** se mantienen las tipografías y clases existentes; títulos compactos de marca y datos con `font-mono`.
 - **Voz:** “Identidad Free Fire verificada” y “Consulta los datos actuales de tu cuenta”.
 - **Esencia:** una tienda gamer que conecta cada compra con la cuenta real del jugador.
+
+## Entrega automática de proveedores
+
+La entrega se separará del estado de pago. Una orden solo se encolará cuando esté íntegramente pagada; WALLET podrá encolarla dentro de su misma transacción y la confirmación manual deberá encolarla después de la aprobación administrativa. La tabla de entregas tendrá una fila idempotente por artículo y proveedor, guardará únicamente el destino mínimo necesario, y manejará estados `pending`, `processing`, `submitted`, `completed`, `failed_retryable`, `failed_terminal` y `blocked`.
+
+Los adaptadores servidor-only de Hexz y Central One conservarán sus llaves fuera del navegador, enviarán una clave estable por pedido, clasificarán errores reintentables y no reintentables, y nunca repetirán un POST ambiguo sin consultar primero el estado externo cuando el proveedor lo permita. El flujo no modificará PAY, POINTS ni las tablas del ledger de WALLET.
+
+La activación de compras externas quedará protegida por interruptores explícitos y por el mapeo de producto externo; sin clave de Central One, IDs reales de catálogo o habilitación operativa no se enviará ningún pedido. Las pruebas usarán validaciones, catálogo y payloads locales sin POST de compra ni consumo de saldo.
