@@ -54,6 +54,7 @@ type SavedLd = {
   region: string;
   nickname: string;
   details: unknown;
+  avatarUrl?: string;
   context: string;
   created_at: string;
 };
@@ -238,15 +239,27 @@ function Cart() {
   const quote = useServerFn(quoteCheckout);
   const saveLd = useServerFn(saveFreeFireVerification);
   const referral = (accountData.referral ?? {}) as ReferralCheckout;
+  const [localSavedLds, setLocalSavedLds] = useState<SavedLd[]>([]);
+  const savedLdStorageKey = accountData.profile?.id ? `anitrax:saved-lds:${accountData.profile.id}` : "";
+  useEffect(() => {
+    if (!savedLdStorageKey) return;
+    try {
+      const raw = window.localStorage.getItem(savedLdStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) setLocalSavedLds(parsed as SavedLd[]);
+    } catch {
+      setLocalSavedLds([]);
+    }
+  }, [savedLdStorageKey]);
   const savedLds = useMemo(
     () =>
       Array.from(
-        ((accountData.savedLds ?? []) as SavedLd[]).reduce((map, item) => {
+        [...localSavedLds, ...((accountData.savedLds ?? []) as SavedLd[])].reduce((map, item) => {
           if (!map.has(item.uid)) map.set(item.uid, item);
           return map;
         }, new Map<string, SavedLd>()).values(),
       ),
-    [accountData.savedLds],
+    [accountData.savedLds, localSavedLds],
   );
   const profileVerification = savedLds.find(
     (item) => item.uid === accountData.profile?.free_fire_id,
@@ -366,7 +379,23 @@ function Cart() {
       try {
         const result = await saveLd({ data: { uid: clean } });
         if (active) {
-          setIdentity(identityFromPlayer(result.player));
+          const verified = identityFromPlayer(result.player);
+          setIdentity(verified);
+          const saved: SavedLd = {
+            id: verified.uid,
+            uid: verified.uid,
+            region: verified.region,
+            nickname: verified.nickname,
+            details: verified.details ?? {},
+            ...(verified.avatarUrl ? { avatarUrl: verified.avatarUrl } : {}),
+            context: "local",
+            created_at: new Date().toISOString(),
+          };
+          setLocalSavedLds((current) => {
+            const next = [saved, ...current.filter((item) => item.uid !== saved.uid)].slice(0, 12);
+            if (savedLdStorageKey) window.localStorage.setItem(savedLdStorageKey, JSON.stringify(next));
+            return next;
+          });
           void qc.invalidateQueries({ queryKey: ["account"] });
         }
       } catch (error) {
@@ -631,6 +660,7 @@ function Cart() {
                             nickname: item.nickname,
                             region: item.region,
                             details: item.details,
+                            ...(item.avatarUrl ? { avatarUrl: item.avatarUrl } : {}),
                           });
                         }}
                       >
@@ -650,8 +680,8 @@ function Cart() {
               <div className="cart-security-note">
                 <ShieldCheck aria-hidden="true" />
                 <span>
-                  La información de tu jugador se verifica y se guarda de forma segura en tu cuenta
-                  para agilizar tus próximas compras.
+                  La información se verifica en el servidor con Free Fire Community. Tus LD alternos se
+                  guardan en este navegador para acceso rápido, pero cada compra vuelve a validar el UID.
                 </span>
               </div>
             </Step>

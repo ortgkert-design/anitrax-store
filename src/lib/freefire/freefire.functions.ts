@@ -73,21 +73,18 @@ export const verifyAndSaveFreeFireProfile = createServerFn({ method: 'POST' })
       const update: {
         free_fire_id: string;
         free_fire_region: string;
-        free_fire_nickname: string;
         free_fire_verified_at: string;
         username: string;
         full_name?: string;
       } = {
         free_fire_id: player.uid,
         free_fire_region: player.region,
-        free_fire_nickname: player.nickname,
         free_fire_verified_at: new Date().toISOString(),
         username: player.nickname,
       };
       if (data.full_name) update['full_name'] = data.full_name;
       const { error } = await context.supabase.from('profiles').update(update).eq('id', context.userId);
       if (error) throw new Error('No se pudo guardar la identidad verificada.');
-      await context.supabase.from('free_fire_verifications').insert({ user_id: context.userId, uid: player.uid, region: player.region, nickname: player.nickname, details: player.info, context: 'profile' });
       return { ok: true as const, player };
     } catch (error) {
       if (error instanceof Error && error.message === 'No se pudo guardar la identidad verificada.') throw error;
@@ -102,7 +99,6 @@ export const verifyCheckoutIdentity = createServerFn({ method: 'POST' })
     try {
       const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region: data.region }, rateKey('checkout', context.userId));
       const player = extractPlayerIdentity(raw, data.uid, data.region);
-      await context.supabase.from('free_fire_verifications').insert({ user_id: context.userId, uid: player.uid, region: player.region, nickname: player.nickname, details: player.info, context: 'checkout' });
       return { ok: true as const, player };
     } catch (error) {
       throw new Error(JSON.stringify(publicFreeFireError(error)));
@@ -128,20 +124,6 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
         }
       }
       if (!player) throw lastError ?? new Error('No se encontró información para ese LD.');
-      const existing = await context.supabase
-        .from('free_fire_verifications')
-        .select('uid,region,nickname,details')
-        .eq('user_id', context.userId)
-        .eq('uid', player.uid)
-        .eq('region', player.region)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (!existing.error && existing.data && typeof existing.data.details === 'object' && existing.data.details !== null && Object.keys(existing.data.details).length > 0) {
-        return { ok: true as const, player };
-      }
-      const saved = await context.supabase.from('free_fire_verifications').insert({ user_id: context.userId, uid: player.uid, region: player.region, nickname: player.nickname, details: player.info, context: 'saved' });
-      if (saved.error) throw new Error('No se pudo guardar este LD.');
       return { ok: true as const, player };
     } catch (error) {
       if (error instanceof Error && error.message === 'No se pudo guardar este LD.') throw error;
