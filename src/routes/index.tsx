@@ -124,26 +124,11 @@ function ImportedSectionDestacados({banners}:{banners:HomeBanner[]}) {
   if (!slide) return null;
   const href = slide.product_id ? `/catalogo?product=${encodeURIComponent(slide.product_id)}` : (slide.link_url || "/catalogo");
   const external = href.startsWith("http://") || href.startsWith("https://");
-  const move = (delta:number) => setCurrent((value) => (value + delta + slides.length) % slides.length);
-  const content = <div className="relative flex h-full w-full items-center justify-between overflow-hidden px-3 sm:px-10">
-    <img className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90 [-webkit-user-drag:none]" src={slide.image_url || fallbackBanners[0]?.image_url || ""} alt="" />
-    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/30 via-background/45 to-background/85" />
-    <div className="relative z-10 flex min-w-0 w-full items-center gap-3 sm:gap-8">
-      <img className="h-24 w-24 shrink-0 object-contain mix-blend-lighten sm:h-48 sm:w-48" src={logo.url} alt="Anitrax Store" width="512" height="512" />
-      <div className="min-w-0 max-w-xl text-left">
-        <p className="font-display text-[9px] font-bold uppercase tracking-[0.18em] text-primary sm:text-xs">{slide.eyebrow || "ANITRAX STORE"}</p>
-        <h1 className="mt-1 font-display text-xl font-extrabold uppercase italic leading-[0.95] tracking-tight text-foreground drop-shadow-[0_2px_10px_rgba(0,0,0,.85)] sm:text-4xl">{slide.title}</h1>
-        {slide.description && <p className="mt-2 max-w-md text-[10px] leading-relaxed text-foreground/80 sm:text-sm">{slide.description}</p>}
-        <span className="btn-brand press mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold shadow-glow sm:mt-5 sm:px-4 sm:py-2 sm:text-xs">{slide.cta_label || "Ver más"}<svg className="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
-      </div>
+  const image = <img key={slide.id} className="block h-full w-full object-cover [-webkit-user-drag:none]" src={slide.image_url || fallbackBanners[0]?.image_url || ""} alt={slide.title || "Anuncio de Anitrax Store"} />;
+  return <section className="w-full pt-0" aria-label="Anuncios destacados" aria-roledescription="carrusel">
+    <div className="relative h-[clamp(150px,31vw,360px)] w-full overflow-hidden border-y border-primary/40 bg-card shadow-[0_8px_30px_rgba(0,0,0,.18)]" aria-live="polite">
+      {external ? <a className="block h-full w-full" href={href} target="_blank" rel="noreferrer" aria-label={`${slide.title} — abrir enlace`}>{image}</a> : <a className="block h-full w-full" href={href} aria-label={`${slide.title} — abrir`}>{image}</a>}
     </div>
-  </div>;
-  return <section className="mx-auto max-w-5xl px-4 pt-3 sm:px-6" aria-label="Destacados" aria-roledescription="carrusel">
-    <div className="relative h-52 w-full overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-glow sm:h-64 lg:h-72" aria-live="polite">
-      {external ? <a className="block h-full" href={href} target="_blank" rel="noreferrer" aria-label={`${slide.title} — abrir enlace`}>{content}</a> : <a className="block h-full" href={href} aria-label={`${slide.title} — abrir`}>{content}</a>}
-      {slides.length > 1 && <><button type="button" onClick={() => move(-1)} aria-label="Anuncio anterior" className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition hover:border-primary hover:text-primary"><svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button><button type="button" onClick={() => move(1)} aria-label="Siguiente anuncio" className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-border/60 bg-background/70 text-foreground backdrop-blur transition hover:border-primary hover:text-primary"><svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></>}
-    </div>
-    <div className="mt-2.5 flex justify-center gap-1.5" role="tablist" aria-label="Seleccionar anuncio">{slides.map((item,index) => <button key={item.id} className={`h-2 rounded-full transition-all ${index===current ? "w-5 bg-primary shadow-glow" : "w-2 bg-muted-foreground/45"}`} type="button" aria-label={`Anuncio ${index+1}`} aria-selected={index===current} role="tab" onClick={() => setCurrent(index)} />)}</div>
   </section>;
 }
 
