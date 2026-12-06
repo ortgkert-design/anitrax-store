@@ -10,6 +10,26 @@ function rateKey(prefix: string, userId?: string) {
   return `${prefix}:ip:${forwarded.split(',')[0]?.trim() || 'anonymous'}`;
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+async function attachPlayerAvatar(player: ReturnType<typeof extractPlayerIdentity>, requestKey: string) {
+  const root = asRecord(player.info);
+  const source = Object.keys(asRecord(root['basicInfo'])).length > 0 ? root : asRecord(root['data']);
+  const profile = asRecord(source['profileInfo']);
+  const avatarId = typeof profile['avatarId'] === 'string' || typeof profile['avatarId'] === 'number' ? String(profile['avatarId']) : '';
+  if (!/^\d{1,30}$/.test(avatarId)) return player;
+  try {
+    const image = asRecord(await callFreeFire({ endpoint: 'image', itemID: avatarId }, requestKey));
+    const contentType = typeof image['contentType'] === 'string' ? image['contentType'] : 'image/png';
+    const data = typeof image['data'] === 'string' ? image['data'] : '';
+    return data ? { ...player, avatarUrl: `data:${contentType};base64,${data}` } : player;
+  } catch {
+    return player;
+  }
+}
+
 export const lookupFreeFire = createServerFn({ method: 'POST' })
   .inputValidator(v => z.object({ uid: freeFireLookupSchema.shape.uid, region: freeFireRegionSchema.optional() }).parse(v))
   .handler(async ({ data }) => {
@@ -100,7 +120,7 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
       for (const region of regions) {
         try {
           const raw = await callFreeFire({ endpoint: 'info', uid: data.uid, region }, rateKey('saved-profile', context.userId));
-          player = extractPlayerIdentity(raw, data.uid, region);
+          player = await attachPlayerAvatar(extractPlayerIdentity(raw, data.uid, region), rateKey('saved-avatar', context.userId));
           break;
         } catch (error) {
           lastError = error;
@@ -118,15 +138,7 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
         .limit(1)
         .maybeSingle();
       if (!existing.error && existing.data && typeof existing.data.details === 'object' && existing.data.details !== null && Object.keys(existing.data.details).length > 0) {
-        return {
-          ok: true as const,
-          player: {
-            uid: existing.data.uid,
-            nickname: existing.data.nickname,
-            region: existing.data.region,
-            info: existing.data.details,
-          },
-        };
+        return { ok: true as const, player };
       }
       const saved = await context.supabase.from('free_fire_verifications').insert({ user_id: context.userId, uid: player.uid, region: player.region, nickname: player.nickname, details: player.info, context: 'saved' });
       if (saved.error) throw new Error('No se pudo guardar este LD.');

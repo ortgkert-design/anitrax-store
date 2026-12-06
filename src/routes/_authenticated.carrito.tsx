@@ -57,8 +57,8 @@ type SavedLd = {
   context: string;
   created_at: string;
 };
-type LdIdentity = { uid: string; nickname: string; region: string; details?: unknown };
-type PlayerResult = { uid: string; nickname: string; region: string; info?: unknown; details?: unknown };
+type LdIdentity = { uid: string; nickname: string; region: string; details?: unknown; avatarUrl?: string };
+type PlayerResult = { uid: string; nickname: string; region: string; info?: unknown; details?: unknown; avatarUrl?: string };
 type CartCache = {
   cart: Array<{ product_id: string; quantity: number; [key: string]: unknown }>;
   [key: string]: unknown;
@@ -85,12 +85,14 @@ function asRecord(value: unknown): DetailRecord {
 }
 
 function identityFromPlayer(player: PlayerResult): LdIdentity {
-  return {
+  const identity: LdIdentity = {
     uid: player.uid,
     nickname: player.nickname,
     region: player.region,
     details: player.details ?? player.info,
   };
+  if (player.avatarUrl) identity.avatarUrl = player.avatarUrl;
+  return identity;
 }
 
 function displayValue(value: unknown) {
@@ -122,8 +124,21 @@ function regionLabel(region: string) {
     br: "Brasil",
     sg: "Singapur",
     ind: "India",
+    na: "Latinoamérica Norte",
+    us: "Latinoamérica Norte",
+    latam_north: "Latinoamérica Norte",
+    "latam norte": "Latinoamérica Norte",
+    sac: "Latinoamérica Sur",
+    latam: "Latinoamérica",
   };
   return labels[region.toLowerCase()] ?? region.toUpperCase();
+}
+
+function playerRegion(identity: LdIdentity, details: DetailRecord) {
+  const payload = asRecord(details["data"]);
+  const source = Object.keys(asRecord(details["basicInfo"])).length > 0 ? details : payload;
+  const basic = asRecord(source["basicInfo"] ?? source["basic_info"]);
+  return firstDisplayValue(basic["region"]) ?? identity.region;
 }
 
 function customerError(error: unknown, fallback: string) {
@@ -148,13 +163,14 @@ function PlayerIdentityCard({
   const likes = firstDisplayValue(basic["liked"], basic["likes"]);
   const members = nonZeroDisplayValue(clan["memberNum"], clan["members"], clan["member_count"]);
   const capacity = nonZeroDisplayValue(clan["capacity"], clan["maxMembers"], clan["max_members"]);
+  const actualRegion = playerRegion(identity, root);
   const stats: Array<[string, string, ReactNode]> = [];
   if (level) stats.push(["Nivel", level, <BadgeCheck aria-hidden="true" />]);
   if (likes) stats.push(["Me gusta", likes, <Heart aria-hidden="true" />]);
   if (clanName) stats.push(["Clan", clanName, <Swords aria-hidden="true" />]);
   const profileDetails: Array<[string, string, ReactNode]> = [[
     "Región de cuenta",
-    regionLabel(identity.region),
+    regionLabel(actualRegion),
     <Globe2 aria-hidden="true" />,
   ]];
   if (clanName) profileDetails.push(["Clan", clanName, <Swords aria-hidden="true" />]);
@@ -168,7 +184,7 @@ function PlayerIdentityCard({
     <article className={`player-identity-card ${alternate ? "player-identity-card--alternate" : ""}`}>
       <div className="player-identity-card__top">
         <div className="player-identity-card__avatar">
-          <CircleUserRound aria-hidden="true" />
+          {identity.avatarUrl ? <img src={identity.avatarUrl} alt="" /> : <CircleUserRound aria-hidden="true" />}
         </div>
         <div className="min-w-0">
           <span className="player-identity-card__eyebrow">
@@ -177,7 +193,7 @@ function PlayerIdentityCard({
           <h3>{identity.nickname}</h3>
           <p className="font-mono">LD {identity.uid}</p>
         </div>
-        <span className="player-identity-card__region">{identity.region.toUpperCase()}</span>
+        <span className="player-identity-card__region">{regionLabel(actualRegion)}</span>
       </div>
       <div className="player-identity-card__summary">
         <span><ShieldCheck aria-hidden="true" /> Jugador identificado</span>
@@ -343,8 +359,6 @@ function Cart() {
         region: known.region,
         details: known.details,
       });
-      setCheckingLd(false);
-      return;
     }
     let active = true;
     const timer = window.setTimeout(async () => {
