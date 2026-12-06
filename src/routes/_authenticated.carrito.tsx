@@ -65,6 +65,17 @@ type CartCache = {
   [key: string]: unknown;
 };
 
+function readSavedLdCache(storageKey: string): SavedLd[] {
+  if (typeof window === "undefined" || !storageKey) return [];
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? (parsed as SavedLd[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 type DetailRecord = Record<string, unknown>;
 
 function Step({ number, title, children }: { number: string; title: string; children: ReactNode }) {
@@ -262,17 +273,14 @@ function Cart() {
   const quote = useServerFn(quoteCheckout);
   const saveLd = useServerFn(saveFreeFireVerification);
   const referral = (accountData.referral ?? {}) as ReferralCheckout;
-  const [localSavedLds, setLocalSavedLds] = useState<SavedLd[]>([]);
   const savedLdStorageKey = accountData.profile?.id ? `anitrax:saved-lds:${accountData.profile.id}` : "";
+  const [localSavedLds, setLocalSavedLds] = useState<SavedLd[]>(() => readSavedLdCache(savedLdStorageKey));
   useEffect(() => {
     if (!savedLdStorageKey) return;
-    try {
-      const raw = window.localStorage.getItem(savedLdStorageKey);
-      const parsed = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(parsed)) setLocalSavedLds(parsed as SavedLd[]);
-    } catch {
-      setLocalSavedLds([]);
-    }
+    setLocalSavedLds((current) => {
+      const cached = readSavedLdCache(savedLdStorageKey);
+      return cached.length > 0 ? cached : current;
+    });
   }, [savedLdStorageKey]);
   const savedLds = useMemo(
     () =>
@@ -384,7 +392,7 @@ function Cart() {
       return;
     }
     let active = true;
-    void withTimeout(saveLd({ data: { uid: defaultIdentity.uid } }), 12000)
+    void withTimeout(saveLd({ data: { uid: defaultIdentity.uid } }), 2800)
       .then((result) => {
         if (active && !usingOtherLd) {
           verifiedDefault.current = defaultIdentity.uid;
@@ -579,8 +587,8 @@ function Cart() {
         <div className="cart-empty">
           <p>Tu carrito está vacío.</p>
           <Button asChild>
-            <Link to="/catalogo" search={{ cat: "todo", product: undefined }}>
-              Explorar catálogo
+            <Link to="/">
+              Volver al inicio
             </Link>
           </Button>
         </div>

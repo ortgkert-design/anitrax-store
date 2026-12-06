@@ -83,12 +83,14 @@ export const verifyAndSaveFreeFireProfile = createServerFn({ method: 'POST' })
       const update: {
         free_fire_id: string;
         free_fire_region: string;
+        free_fire_nickname: string;
         free_fire_verified_at: string;
         username: string;
         full_name?: string;
       } = {
         free_fire_id: player.uid,
         free_fire_region: player.region,
+        free_fire_nickname: player.nickname,
         free_fire_verified_at: new Date().toISOString(),
         username: player.nickname,
       };
@@ -149,6 +151,18 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
         _make_default: !currentProfile.data?.free_fire_id,
       });
       if (saveResult.error) throw new Error('No se pudo guardar este LD.');
+      if (currentProfile.data?.free_fire_id === player.uid) {
+        const profileUpdate = await context.supabase
+          .from('profiles')
+          .update({
+            free_fire_region: player.region,
+            free_fire_nickname: player.nickname,
+            free_fire_verified_at: new Date().toISOString(),
+          })
+          .eq('id', context.userId)
+          .eq('free_fire_id', player.uid);
+        if (profileUpdate.error) console.warn('[FREE_FIRE] linked profile cache update skipped', profileUpdate.error.message);
+      }
       return { ok: true as const, player };
     } catch (error) {
       if (error instanceof Error && error.message === 'No se pudo guardar este LD.') throw error;
