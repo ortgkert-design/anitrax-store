@@ -679,6 +679,128 @@
 .evo-max-selection strong {
   color: var(--foreground);
 }
+.evo-max-package-dialog {
+  width: min(94vw, 70rem);
+  border: 1px solid color-mix(in oklab, var(--primary) 32%, var(--border));
+  border-radius: 1.35rem;
+  background: linear-gradient(145deg, color-mix(in oklab, var(--card) 98%, var(--primary)), var(--background));
+}
+.evo-max-package-dialog__header {
+  display: grid;
+  gap: 0.45rem;
+  padding-right: 1.5rem;
+}
+.evo-max-package-dialog__header .product-card__platform {
+  color: var(--primary);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+}
+.evo-max-package-dialog__header h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 900;
+}
+.evo-max-package-dialog__header p {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+.evo-max-offer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.85rem;
+  padding: 0.35rem 0 0.25rem;
+}
+.evo-max-offer-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  border-radius: 1.1rem;
+  background: color-mix(in oklab, var(--card) 94%, transparent);
+  box-shadow: 0 12px 28px -24px color-mix(in oklab, var(--primary) 70%, transparent);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.evo-max-offer-card:hover,
+.evo-max-offer-card--selected {
+  border-color: color-mix(in oklab, var(--primary) 76%, var(--border));
+  box-shadow: 0 18px 34px -22px color-mix(in oklab, var(--primary) 80%, transparent);
+  transform: translateY(-2px);
+}
+.evo-max-offer-card__media {
+  display: grid;
+  min-height: 7.8rem;
+  place-items: center;
+  padding: 0.5rem;
+  background: radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 68%), color-mix(in oklab, var(--background) 86%, var(--card));
+}
+.evo-max-offer-card__media img {
+  width: 100%;
+  height: 7rem;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px color-mix(in oklab, var(--background) 70%, transparent));
+}
+.evo-max-offer-card__body {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.8rem;
+}
+.evo-max-offer-card__eyebrow {
+  color: var(--primary);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+.evo-max-offer-card__body h3 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.evo-max-offer-card__body h3 b {
+  color: var(--primary);
+  padding: 0 0.2rem;
+}
+.evo-max-offer-card__body p {
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+}
+.evo-max-offer-card__body strong {
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+.evo-max-offer-card__body button {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+.evo-max-package-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.55rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+}
+.evo-max-package-dialog__footer > div {
+  display: grid;
+  gap: 0.2rem;
+}
+.evo-max-package-dialog__footer span {
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+}
+.evo-max-package-dialog__footer strong {
+  font-size: 0.8rem;
+}
+@media (max-width: 640px) {
+  .evo-max-package-dialog__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .evo-max-package-dialog__footer button {
+    width: 100%;
+  }
+}
 .product-card__details {
   margin-top: 0.45rem;
   border-top: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
