@@ -1,5 +1,22 @@
 export const EVO_FRAGMENT_PACKAGES = [500, 100, 50, 10] as const;
 
+/** Precios de venta MXN exclusivos para mejoras de armas Evo Max. */
+export const EVO_MAX_FRAGMENT_PRICE_TIERS = [
+  { fragments: 30, pricePerFragment: 0.95 },
+  { fragments: 60, pricePerFragment: 0.95 },
+  { fragments: 120, pricePerFragment: 0.95 },
+  { fragments: 240, pricePerFragment: 0.7 },
+  { fragments: 260, pricePerFragment: 0.7 },
+  { fragments: 400, pricePerFragment: 0.7 },
+  { fragments: 600, pricePerFragment: 0.7 },
+  { fragments: 700, pricePerFragment: 0.7 },
+] as const;
+
+export function evoMaxPriceForFragments(fragments: number): number | null {
+  const tier = EVO_MAX_FRAGMENT_PRICE_TIERS.find((item) => item.fragments === fragments);
+  return tier ? Math.round(fragments * tier.pricePerFragment * 100) / 100 : null;
+}
+
 export type EvoFragmentBundle = {
   packageSize: number;
   quantity: number;

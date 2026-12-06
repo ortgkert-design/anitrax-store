@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateEvoFragmentBundle } from "@/lib/evo-max/bundle";
+import { calculateEvoFragmentBundle, evoMaxPriceForFragments } from "@/lib/evo-max/bundle";
 
 describe("calculateEvoFragmentBundle", () => {
   it("usa un paquete exacto cuando existe", () => {
@@ -25,5 +25,17 @@ describe("calculateEvoFragmentBundle", () => {
   it("rechaza cantidades no positivas o fraccionarias", () => {
     expect(() => calculateEvoFragmentBundle(0)).toThrow();
     expect(() => calculateEvoFragmentBundle(1.5)).toThrow();
+  });
+});
+
+describe("evoMaxPriceForFragments", () => {
+  it("aplica la tabla de venta exclusivamente a las cantidades configuradas", () => {
+    expect([30, 60, 120].map(evoMaxPriceForFragments)).toEqual([28.5, 57, 114]);
+    expect([240, 260, 400, 600, 700].map(evoMaxPriceForFragments)).toEqual([168, 182, 280, 420, 490]);
+  });
+
+  it("no inventa precios para cantidades fuera de la tabla", () => {
+    expect(evoMaxPriceForFragments(90)).toBeNull();
+    expect(evoMaxPriceForFragments(1450)).toBeNull();
   });
 });
