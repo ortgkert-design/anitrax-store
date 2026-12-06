@@ -274,13 +274,10 @@ function Cart() {
   const saveLd = useServerFn(saveFreeFireVerification);
   const referral = (accountData.referral ?? {}) as ReferralCheckout;
   const savedLdStorageKey = accountData.profile?.id ? `anitrax:saved-lds:${accountData.profile.id}` : "";
-  const [localSavedLds, setLocalSavedLds] = useState<SavedLd[]>(() => readSavedLdCache(savedLdStorageKey));
+  const [localSavedLds, setLocalSavedLds] = useState<SavedLd[]>([]);
   useEffect(() => {
     if (!savedLdStorageKey) return;
-    setLocalSavedLds((current) => {
-      const cached = readSavedLdCache(savedLdStorageKey);
-      return cached.length > 0 ? cached : current;
-    });
+    setLocalSavedLds(readSavedLdCache(savedLdStorageKey));
   }, [savedLdStorageKey]);
   const savedLds = useMemo(
     () =>
