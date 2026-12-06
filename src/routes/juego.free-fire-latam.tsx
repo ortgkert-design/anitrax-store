@@ -49,9 +49,9 @@ const productGroups: ProductGroup[] = [
   },
   {
     id: "pase-de-nivel",
-    title: "Pase de nivel",
-    description: "Pases y productos para avanzar en tus eventos y niveles.",
-    matches: (value) => /pase[- ]?(de[- ]?)?nivel|nivel[- ]?pass/.test(value),
+    title: "Mejoras De Nivel",
+    description: "Paquetes para mejorar tu nivel en Free Fire.",
+    matches: (value) => /paquete[- ]?de[- ]?mejora[- ]?de[- ]?nivel|mejora[- ]?de[- ]?nivel|pase[- ]?(de[- ]?)?nivel|nivel[- ]?pass/.test(value),
   },
   {
     id: "extras",
