@@ -21,12 +21,13 @@ function Profile() {
   const profileSettings = (data.settings ?? {}) as { profile_image_url?: string; profile_cover_url?: string };
   const profileImage = profileSettings.profile_image_url || mascot.url;
   const profileCover = profileSettings.profile_cover_url || mascot.url;
+  const profileCoverIsVideo = /\.(mp4|webm)(?:[?#]|$)/i.test(profileCover);
   const referral = (data.referral && typeof data.referral === 'object' && !Array.isArray(data.referral) ? data.referral : {}) as { code?: string | null; uses?: number; points_generated?: number };
   const savedAccounts = data.savedLds?.length ?? 0;
 
   return <main className="store-page max-w-5xl pb-8">
     <section className="relative -mx-4 h-[clamp(230px,42vw,420px)] overflow-hidden border-y border-border bg-black shadow-[0_24px_70px_-38px_color-mix(in_oklab,var(--primary)_55%,transparent)] sm:-mx-6" aria-label="Perfil de usuario">
-      <img src={profileCover} alt="Portada del perfil" className="absolute inset-0 h-full w-full object-cover" />
+      {profileCoverIsVideo ? <video src={profileCover} aria-label="Portada animada del perfil" className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline /> : <img src={profileCover} alt="Portada del perfil" className="absolute inset-0 h-full w-full object-cover" />}
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.04)_0%,rgba(0,0,0,.12)_42%,rgba(0,0,0,.82)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
       <div className="absolute left-5 top-5 text-xs font-bold uppercase tracking-[.22em] text-white/85 sm:left-8 sm:top-7">ANITRAX STORE</div>

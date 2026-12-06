@@ -124,7 +124,7 @@ function ImportedSectionDestacados({banners}:{banners:HomeBanner[]}) {
   if (!slide) return null;
   const href = slide.product_id ? `/catalogo?product=${encodeURIComponent(slide.product_id)}` : (slide.link_url || "/catalogo");
   const external = href.startsWith("http://") || href.startsWith("https://");
-  const image = <img key={slide.id} className="block h-full w-full object-cover [-webkit-user-drag:none]" src={slide.image_url || fallbackBanners[0]?.image_url || ""} alt={slide.title || "Anuncio de Anitrax Store"} />;
+  const image = <img key={slide.id} className="block h-full w-full object-contain [-webkit-user-drag:none]" src={slide.image_url || fallbackBanners[0]?.image_url || ""} alt={slide.title || "Anuncio de Anitrax Store"} />;
   return <section className="w-full pt-0" aria-label="Anuncios destacados" aria-roledescription="carrusel">
     <div className="relative h-[clamp(150px,31vw,360px)] w-full overflow-hidden border-y border-primary/40 bg-card shadow-[0_8px_30px_rgba(0,0,0,.18)]" aria-live="polite">
       {external ? <a className="block h-full w-full" href={href} target="_blank" rel="noreferrer" aria-label={`${slide.title} — abrir enlace`}>{image}</a> : <a className="block h-full w-full" href={href} aria-label={`${slide.title} — abrir`}>{image}</a>}
