@@ -523,3 +523,31 @@ body {background:var(--background);color:var(--foreground);letter-spacing:0}
   .cart-page .cart-step { padding: .75rem; }
   .cart-page .cart-options-grid { gap: .55rem; }
 }
+
+/* Player identity readability in compact checkout. */
+.cart-page .player-identity-card__summary {
+  align-items: flex-start;
+  display: grid;
+  gap: .35rem;
+}
+.cart-page .player-identity-card__summary span,
+.cart-page .player-identity-card__summary small {
+  min-width: 0;
+}
+.cart-page .player-identity-card__summary small {
+  display: block;
+  line-height: 1.35;
+}
+.cart-page .player-identity-card__facts div {
+  align-content: start;
+  display: grid;
+  gap: .28rem;
+}
+.cart-page .player-identity-card__facts span,
+.cart-page .player-identity-card__facts strong {
+  display: flex;
+  min-width: 0;
+}
+.cart-page .player-identity-card__facts strong {
+  line-height: 1.25;
+}
