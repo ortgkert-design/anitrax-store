@@ -25,6 +25,7 @@ export type CentralOneCatalogItem = {
   display_name?: string;
   category?: string;
   product_type?: string;
+  section?: string;
   market?: string;
   region?: string;
   currency?: string;
@@ -248,7 +249,8 @@ export function isCentralOneFreeFireItem(item: CentralOneCatalogItem) {
 export function isCentralOneDiamondsItem(item: CentralOneCatalogItem) {
   if (!isCentralOneFreeFireItem(item)) return false;
   const text = `${item.name} ${item.display_name || ""}`.toLowerCase();
-  return /diamante|diamond/.test(text);
+  const section = `${item.section || ""} ${item.category || ""} ${item.product_type || ""}`.toLowerCase();
+  return !/\bpin\b|gift\s*card|tarjeta\s*de\s*regalo/.test(`${text} ${section}`) && /diamante|diamond/.test(text);
 }
 
 /** Fragmentos de arma EVO; no incluye fragmentos genéricos no identificados como EVO/arma. */

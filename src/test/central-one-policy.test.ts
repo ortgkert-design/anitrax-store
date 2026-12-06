@@ -80,9 +80,11 @@ const genericFragments = {
 describe("Política segura de Central One", () => {
   it("separa las tres categorías autorizadas y excluye las demás", () => {
     const weaponFragments = { ...fragments, product_id: "weapon-fragments", name: "Free Fire Fragmentos de arma EVO" };
+    const diamondPin = { ...diamonds, product_id: "diamond-pin", name: "Free Fire PIN de Diamantes", section: "pin" };
     const items = [diamonds, fragments, weaponFragments, levelPass, booyahPass, genericFragments, otherGame];
     expect(isCentralOneFreeFireItem(diamonds)).toBe(true);
     expect(getCentralOneFreeFireDiamonds(items)).toEqual([diamonds]);
+    expect(getCentralOneFreeFireDiamonds([...items, diamondPin])).toEqual([diamonds]);
     expect(getCentralOneFreeFireFragments(items)).toEqual([weaponFragments]);
     expect(getCentralOneFreeFireLevelPasses(items)).toEqual([levelPass]);
     expect(isCentralOneLevelPassItem(booyahPass)).toBe(false);
