@@ -22,6 +22,9 @@ import {
   productMatchesCategory,
 } from "@/lib/catalog-taxonomy";
 import { useStore } from "./StoreProvider";
+import type { Database } from "@/integrations/supabase/types";
+
+type Product = Database["public"]["Tables"]["products"]["Row"];
 
 type CartCache = {
   cart: Array<{ product_id: string; quantity: number; [key: string]: unknown }>;
@@ -93,7 +96,10 @@ export function ProductGrid({
 
   return (
     <div className="commerce-products product-grid">
-      {rows.map((p) => {
+      {evoMax && Array.from(rows.reduce((groups, product) => { const key = product.evo_weapon_name || product.name; const group = groups.get(key) ?? []; group.push(product); groups.set(key, group); return groups; }, new Map<string, Product[]>())).map(([weaponName, products]) => (
+        <EvoMaxCard key={weaponName} weaponName={weaponName} products={products} data={data} user={user} currency={currency} accountQuery={accountQuery} add={add} account={account} qc={qc} busy={busy} setBusy={setBusy} />
+      ))}
+      {!evoMax && rows.map((p) => {
         const price = priceFor(p, currency, data.settings?.mxn_per_usd ?? null);
         const productCategory = productCategoryName(p, data.categories);
         const categorySlug = data.categories.find((item) => item.id === p.category_id)?.slug ?? "";
@@ -242,4 +248,17 @@ export function ProductGrid({
       })}
     </div>
   );
+}
+
+function EvoMaxCard({weaponName,products,data,user,currency,accountQuery,add,account,qc,busy,setBusy}:{weaponName:string;products:Product[];data:any;user:any;currency:"MXN"|"USD";accountQuery:any;add:any;account:any;qc:any;busy:string;setBusy:(value:string)=>void}){
+  const [opened,setOpened]=useState(false);
+  const [selectedId,setSelectedId]=useState(products[0]?.id??"");
+  const selected=products.find((product)=>product.id===selectedId)??products[0];
+  if(!selected)return null;
+  const price=priceFor(selected,currency,data.settings?.mxn_per_usd??null);
+  const isAvailable=selected.available!==false;
+  const cachedItem=accountQuery.data?.cart?.find((item:any)=>item.product_id===selected.id);
+  const inCart=cachedItem?.quantity??0;
+  const addSelected=async()=>{setBusy(selected.id);const previous=qc.getQueryData(["account"]) as CartCache|undefined;try{let old=cachedItem;if(!old&&!accountQuery.data){const current=await account();old=current.cart.find((item:any)=>item.product_id===selected.id)}const quantity=Math.min(99,(old?.quantity??0)+1);qc.setQueryData(["account"],(current:CartCache|undefined)=>{if(!current)return current;const exists=current.cart.some((item)=>item.product_id===selected.id);return {...current,cart:exists?current.cart.map((item)=>item.product_id===selected.id?{...item,quantity}:item):[...current.cart,{id:`optimistic-${selected.id}`,user_id:user.id,product_id:selected.id,quantity,products:selected}]}});await add({data:{product_id:selected.id,quantity}});void qc.invalidateQueries({queryKey:["account"]});toast.success(quantity>1?`Cantidad actualizada: ${quantity}`:"Añadido al carrito")}catch(e){qc.setQueryData(["account"],previous);toast.error(e instanceof Error?e.message:"No se pudo añadir")}finally{setBusy("")}};
+  return <article className="product-card product-card--premium product-card--evo-max"><div className="product-card__media"><span className="product-card__category"><Tag aria-hidden="true"/>Evo Max</span>{selected.image_url?<img src={selected.image_url} alt={weaponName} loading="lazy"/>:<div className="product-card__fallback"><PackageOpen aria-hidden="true"/><span>Arma EVO</span></div>}</div><div className="product-card__body"><div className="product-card__identity"><span className="product-card__platform">Free Fire LATAM</span><span className="product-card__delivery">Oferta por tramo</span></div><h3>{weaponName}</h3><p className="product-card__description">Mejora tu arma por paquetes de niveles. Selecciona el tramo antes de comprar.</p>{opened&&<label className="mt-3 block text-sm font-semibold">Paquete<select className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3" value={selected.id} onChange={(event)=>setSelectedId(event.target.value)}>{products.map((product)=><option key={product.id} value={product.id}>Nivel {product.evo_from_level} → {product.evo_to_level} · {product.evo_fragments_required} fragmentos · {money(product.price_mxn,"MXN")}</option>)}</select></label>}<details className="product-card__details"><summary>Ver niveles y fragmentos</summary><div className="product-card__details-content">{products.map((product)=><p key={product.id}>Nivel {product.evo_from_level} → {product.evo_to_level}: {product.evo_fragments_required} fragmentos · {money(product.price_mxn,"MXN")}</p>)}</div></details>{opened&&<div className="product-card__footer"><div className="product-card__price"><strong>{money(price,"MXN")}</strong></div><p className={`product-card__availability ${isAvailable?"product-card__availability--available":"product-card__availability--empty"}`}><BadgeCheck aria-hidden="true"/>{isAvailable?"Paquete disponible":"Agotado"}</p></div>}</div>{user?(opened?<Button size="sm" className="product-card__cta" disabled={busy===selected.id||!isAvailable||price===null} onClick={addSelected}>{busy===selected.id?"Añadiendo…":inCart>0?<><Check aria-hidden="true"/> En carrito ({inCart})</>:<><ShoppingCart aria-hidden="true"/> Comprar</>}</Button>:<Button size="sm" className="product-card__cta" onClick={()=>setOpened(true)}>Ver paquetes</Button>):<Button asChild size="sm" variant="outline" className="product-card__cta"><Link to="/auth" search={{mode:"login",redirect:"/juego/free-fire-latam"}}>Iniciar sesión <ArrowUpRight aria-hidden="true"/></Link></Button>}</article>;
 }
