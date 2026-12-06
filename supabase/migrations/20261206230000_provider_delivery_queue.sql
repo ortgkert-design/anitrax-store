@@ -82,6 +82,7 @@ declare
   v_actor uuid := auth.uid();
   v_order public.orders%rowtype;
   v_admin boolean;
+  v_service boolean := coalesce(auth.role(), '') = 'service_role';
   v_item record;
   v_mapping record;
   v_mapping_count integer := 0;
@@ -92,8 +93,8 @@ declare
   v_status text;
   v_reason text;
 begin
-  if v_actor is null then raise exception 'not_authenticated'; end if;
-  v_admin := public.has_role(v_actor, 'admin'::public.app_role);
+  if v_actor is null and not v_service then raise exception 'not_authenticated'; end if;
+  v_admin := v_service or public.has_role(v_actor, 'admin'::public.app_role);
 
   select * into v_order from public.orders where id = _order_id for update;
   if not found then raise exception 'order_not_found'; end if;
@@ -177,16 +178,17 @@ declare
   v_actor uuid := auth.uid();
   v_delivery public.order_deliveries%rowtype;
   v_admin boolean;
+  v_service boolean := coalesce(auth.role(), '') = 'service_role';
   v_action text;
 begin
-  if v_actor is null then raise exception 'not_authenticated'; end if;
-  v_admin := public.has_role(v_actor, 'admin'::public.app_role);
+  if v_actor is null and not v_service then raise exception 'not_authenticated'; end if;
+  v_admin := v_service or public.has_role(v_actor, 'admin'::public.app_role);
 
   select d.* into v_delivery
   from public.order_deliveries d
   join public.orders o on o.id = d.order_id
   where d.id = _delivery_id
-    and (o.user_id = v_actor or v_admin)
+    and (v_service or o.user_id = v_actor or v_admin)
     and (
       (d.status in ('pending', 'failed_retryable') and d.next_attempt_at <= now())
       or (d.status = 'blocked' and d.last_error_code in ('auto_purchase_disabled', 'provider_not_configured') and d.next_attempt_at <= now())
@@ -230,19 +232,20 @@ declare
   v_actor uuid := auth.uid();
   v_delivery public.order_deliveries%rowtype;
   v_admin boolean;
+  v_service boolean := coalesce(auth.role(), '') = 'service_role';
   v_next timestamptz;
   v_order_id uuid;
 begin
-  if v_actor is null then raise exception 'not_authenticated'; end if;
+  if v_actor is null and not v_service then raise exception 'not_authenticated'; end if;
   if _status not in ('submitted', 'completed', 'failed_retryable', 'failed_terminal', 'blocked') then
     raise exception 'invalid_delivery_status';
   end if;
-  v_admin := public.has_role(v_actor, 'admin'::public.app_role);
+  v_admin := v_service or public.has_role(v_actor, 'admin'::public.app_role);
 
   select d.* into v_delivery
   from public.order_deliveries d
   join public.orders o on o.id = d.order_id
-  where d.id = _delivery_id and (o.user_id = v_actor or v_admin)
+  where d.id = _delivery_id and (v_service or o.user_id = v_actor or v_admin)
   for update of d;
   if not found then raise exception 'delivery_not_found'; end if;
   if v_delivery.status not in ('processing', 'submitted') then
@@ -283,11 +286,11 @@ end;
 $$;
 
 revoke all on function public.enqueue_order_deliveries(uuid) from public, anon;
-revoke all on function public.claim_order_delivery(uuid) from public, anon;
-revoke all on function public.finish_order_delivery(uuid,text,text,text,text,text,text,text,jsonb) from public, anon;
+revoke all on function public.claim_order_delivery(uuid) from public, anon, authenticated;
+revoke all on function public.finish_order_delivery(uuid,text,text,text,text,text,text,text,jsonb) from public, anon, authenticated;
 grant execute on function public.enqueue_order_deliveries(uuid) to authenticated;
-grant execute on function public.claim_order_delivery(uuid) to authenticated;
-grant execute on function public.finish_order_delivery(uuid,text,text,text,text,text,text,text,jsonb) to authenticated;
+grant execute on function public.claim_order_delivery(uuid) to service_role;
+grant execute on function public.finish_order_delivery(uuid,text,text,text,text,text,text,text,jsonb) to service_role;
 
 -- Enqueue paid orders after their order items exist and after manual confirmation.
 create or replace function public.provider_delivery_on_order_item()
