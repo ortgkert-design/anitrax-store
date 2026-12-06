@@ -34,6 +34,7 @@ import { Route as AuthenticatedPointsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated.wallet'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as JuegoFreeFireLatamRouteImport } from './routes/juego.free-fire-latam'
+import { Route as ApiCronProviderStockRouteImport } from './routes/api/cron/provider-stock'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -161,6 +162,11 @@ const JuegoFreeFireLatamRoute = JuegoFreeFireLatamRouteImport.update({
   path: '/juego/free-fire-latam',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronProviderStockRoute = ApiCronProviderStockRouteImport.update({
+  id: '/api/cron/provider-stock',
+  path: '/api/cron/provider-stock',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AuthenticatedWalletRoute
   '/api/health': typeof ApiHealthRoute
   '/juego/free-fire-latam': typeof JuegoFreeFireLatamRoute
+  '/api/cron/provider-stock': typeof ApiCronProviderStockRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof AuthenticatedWalletRoute
   '/api/health': typeof ApiHealthRoute
   '/juego/free-fire-latam': typeof JuegoFreeFireLatamRoute
+  '/api/cron/provider-stock': typeof ApiCronProviderStockRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -241,6 +249,7 @@ export interface FileRoutesById {
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/api/health': typeof ApiHealthRoute
   '/juego/free-fire-latam': typeof JuegoFreeFireLatamRoute
+  '/api/cron/provider-stock': typeof ApiCronProviderStockRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/health'
     | '/juego/free-fire-latam'
+    | '/api/cron/provider-stock'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/api/health'
     | '/juego/free-fire-latam'
+    | '/api/cron/provider-stock'
   id:
     | '__root__'
     | '/'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/_authenticated/wallet'
     | '/api/health'
     | '/juego/free-fire-latam'
+    | '/api/cron/provider-stock'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -338,6 +350,7 @@ export interface RootRouteChildren {
   TerminosRoute: typeof TerminosRoute
   ApiHealthRoute: typeof ApiHealthRoute
   JuegoFreeFireLatamRoute: typeof JuegoFreeFireLatamRoute
+  ApiCronProviderStockRoute: typeof ApiCronProviderStockRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -517,6 +530,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JuegoFreeFireLatamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/provider-stock': {
+      id: '/api/cron/provider-stock'
+      path: '/api/cron/provider-stock'
+      fullPath: '/api/cron/provider-stock'
+      preLoaderRoute: typeof ApiCronProviderStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -567,6 +587,7 @@ const rootRouteChildren: RootRouteChildren = {
   TerminosRoute: TerminosRoute,
   ApiHealthRoute: ApiHealthRoute,
   JuegoFreeFireLatamRoute: JuegoFreeFireLatamRoute,
+  ApiCronProviderStockRoute: ApiCronProviderStockRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
