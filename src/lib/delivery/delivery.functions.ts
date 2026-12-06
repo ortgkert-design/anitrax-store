@@ -148,6 +148,7 @@ async function createOrRefreshDelivery(delivery: Delivery, dbForDelivery: Supaba
       productId: delivery.provider_product_id ?? "",
       playerId: delivery.player_id,
       orderId: delivery.id,
+      quantity: delivery.quantity,
       note: `ANITRAX order delivery ${delivery.order_id}`,
     });
     return {

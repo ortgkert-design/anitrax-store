@@ -345,17 +345,22 @@ export function getCentralOneAvailability(item: CentralOneCatalogItem) {
 export function buildCentralOneOrderRequest(input: {
   productId: string;
   playerId: string;
+  quantity?: number;
   expectedUnitPrice?: number;
   note?: string;
 }): CentralOneOrderRequest {
   const productId = input.productId.trim();
   if (!productId) throw new Error("productId es obligatorio");
+  const quantity = input.quantity ?? 1;
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+    throw new Error("quantity debe ser un entero entre 1 y 100");
+  }
   const targetPayload = { player_id: validatePlayerId(input.playerId) };
   const request: CentralOneOrderRequest = {
     items: [
       {
         catalog_item_id: productId,
-        quantity: 1,
+        quantity,
         target_payload: targetPayload,
         ...(input.expectedUnitPrice === undefined
           ? {}
@@ -373,6 +378,7 @@ export async function createCentralOneOrder(input: {
   productId: string;
   playerId: string;
   orderId: string;
+  quantity?: number;
   expectedUnitPrice?: number;
   note?: string;
 }) {

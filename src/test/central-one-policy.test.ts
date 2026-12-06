@@ -156,6 +156,23 @@ describe("Política segura de Central One", () => {
     ).toThrow();
   });
 
+  it("transmite la cantidad interna de paquetes sin cambiar el producto visible", () => {
+    expect(
+      buildCentralOneOrderRequest({
+        productId: "cfc76430-4c67-4f86-bd69-ddb53d66bacc",
+        playerId: "123456789",
+        quantity: 4,
+      }).items[0],
+    ).toMatchObject({
+      catalog_item_id: "cfc76430-4c67-4f86-bd69-ddb53d66bacc",
+      quantity: 4,
+      target_payload: { player_id: "123456789" },
+    });
+    expect(() =>
+      buildCentralOneOrderRequest({ productId: "evo", playerId: "123456789", quantity: 0 }),
+    ).toThrow();
+  });
+
   it("genera idempotencia estable y respeta estados terminales", () => {
     expect(createCentralOneIdempotencyKey("order_123")).toBe("anitrax-central-one-order_123");
     expect(isCentralOneTerminalStatus("completed")).toBe(true);
