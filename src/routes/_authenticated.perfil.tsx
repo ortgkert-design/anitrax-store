@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ArrowUpRight, BadgeCheck, ChevronRight, KeyRound, MapPin, ShoppingBag, UserRound, Users, WalletCards } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, KeyRound, MapPin, ShoppingBag, UserRound, Users, WalletCards } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { accountOptions } from '@/lib/store-queries';
 import { seo } from '@/lib/commerce';
@@ -33,6 +33,13 @@ function Profile() {
 
     <section className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card shadow-[0_20px_60px_-32px_color-mix(in_oklab,var(--primary)_65%,transparent)]" aria-label="Perfil de usuario">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent_42%)]" />
+      <div className="relative h-36 overflow-hidden border-b border-border bg-background sm:h-44" aria-label="Portada animada">
+        <img src={mascot.url} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-[1px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(115deg,color-mix(in_oklab,var(--background)_88%,transparent),color-mix(in_oklab,var(--primary)_22%,transparent),color-mix(in_oklab,var(--background)_72%,transparent))]" />
+        <div className="absolute -right-12 -top-20 h-64 w-64 animate-pulse rounded-full bg-primary/20 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/3 h-64 w-64 animate-[spin_20s_linear_infinite] rounded-full border border-primary/25" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+      </div>
       <div className="relative grid gap-6 p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-7">
         <div className="relative mx-auto sm:mx-0">
           <img src={mascot.url} alt="Foto de perfil" className="h-24 w-24 rounded-3xl border-4 border-card object-cover shadow-xl shadow-primary/15" />
@@ -68,7 +75,6 @@ function Profile() {
         <QuickLink to="/compras" icon={<ShoppingBag />} title="Mis compras" text="Pedidos y estados" />
         <QuickLink to="/points" icon={<Users />} title="POINTS y referidos" text={`${referral.points_generated ?? 0} puntos generados`} />
         <QuickLink to="/wallet" icon={<WalletCards />} title="ANITRAX Wallet" text="Consulta tu saldo" />
-        <QuickLink to="/soporte" icon={<ChevronRight />} title="Soporte" text="¿Necesitas ayuda?" />
       </div>
     </section>
 
@@ -79,7 +85,7 @@ function Profile() {
   </main>;
 }
 
-function QuickLink({ to, icon, title, text }: { to: '/compras' | '/points' | '/wallet' | '/soporte'; icon: React.ReactNode; title: string; text: string }) {
+function QuickLink({ to, icon, title, text }: { to: '/compras' | '/points' | '/wallet'; icon: React.ReactNode; title: string; text: string }) {
   return <Button asChild variant="outline" className="group h-auto min-h-20 justify-between rounded-2xl p-4 text-left"><Link to={to}><span className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary [&>svg]:h-5 [&>svg]:w-5">{icon}</span><span className="min-w-0"><strong className="block truncate text-sm">{title}</strong><small className="mt-1 block truncate text-xs font-normal text-muted-foreground">{text}</small></span></span><ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link></Button>;
 }
 
