@@ -25,23 +25,18 @@ function Profile() {
   const savedAccounts = data.savedLds?.length ?? 0;
 
   return <main className="store-page max-w-5xl pb-8">
-    <section className="relative min-h-[min(760px,calc(100svh-5rem))] overflow-hidden rounded-[2rem] border border-white/15 bg-black shadow-[0_30px_100px_-35px_color-mix(in_oklab,var(--primary)_80%,transparent)]" aria-label="Perfil de usuario">
+    <section className="relative h-[calc(100svh-6.5rem)] min-h-[540px] max-h-[760px] overflow-hidden rounded-[1.75rem] border border-border bg-black shadow-[0_24px_70px_-38px_color-mix(in_oklab,var(--primary)_70%,transparent)]" aria-label="Perfil de usuario">
       <img src={profileCover} alt="Portada del perfil" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.08)_0%,rgba(0,0,0,.08)_32%,rgba(0,0,0,.45)_62%,rgba(0,0,0,.94)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_18%,color-mix(in_oklab,var(--primary)_42%,transparent),transparent_28%)]" />
-      <div className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-[10px] font-bold uppercase tracking-[.2em] text-white/80 backdrop-blur-md">ANITRAX</div>
-      <div className="absolute bottom-5 right-3 z-10 flex flex-col items-center gap-4 text-white sm:bottom-8 sm:right-6">
-        <div className="text-center"><div className="grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-black/30 text-xl font-bold backdrop-blur-md">{referral.uses ?? 0}</div><span className="mt-1 block text-[10px] font-semibold">Referidos</span></div>
-        <Link to="/points" className="grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-primary/80 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-105"><Users className="h-5 w-5" /></Link>
-        <Link to="/wallet" className="grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-black/30 text-white backdrop-blur-md transition-transform hover:scale-105"><WalletCards className="h-5 w-5" /></Link>
-      </div>
-      <div className="absolute inset-x-0 bottom-0 z-10 p-5 pr-20 text-white sm:p-9 sm:pr-28">
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.04)_0%,rgba(0,0,0,.12)_42%,rgba(0,0,0,.82)_100%)]" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+      <div className="absolute left-5 top-5 text-xs font-bold uppercase tracking-[.22em] text-white/85 sm:left-8 sm:top-7">ANITRAX STORE</div>
+      <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white sm:p-8">
         <div className="flex items-end gap-4">
-          <div className="relative shrink-0"><img src={profileImage} alt="Foto de perfil" className="h-20 w-20 rounded-full border-4 border-white/80 object-cover shadow-2xl sm:h-24 sm:w-24" /><span className="absolute bottom-0 right-0 grid h-7 w-7 place-items-center rounded-full border-2 border-black bg-primary text-primary-foreground"><BadgeCheck className="h-3.5 w-3.5" /></span></div>
-          <div className="min-w-0 pb-1"><h2 className="truncate font-heading text-2xl font-bold drop-shadow-lg sm:text-4xl">{displayName}</h2><p className="truncate text-sm text-white/75">@{username} · {profile?.email || 'Cuenta ANITRAX'}</p></div>
+          <div className="relative shrink-0"><img src={profileImage} alt="Foto de perfil" className="h-20 w-20 rounded-2xl border-4 border-white/90 object-cover shadow-2xl sm:h-24 sm:w-24" /><span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-black bg-primary text-primary-foreground"><BadgeCheck className="h-3.5 w-3.5" /></span></div>
+          <div className="min-w-0 pb-1"><h2 className="truncate font-heading text-2xl font-bold drop-shadow-lg sm:text-4xl">{displayName}</h2><p className="truncate text-sm text-white/75">@{username}</p></div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3 py-1.5 font-mono backdrop-blur-md"><KeyRound className="h-3.5 w-3.5" />{profile?.customer_code || 'ANX'}</span>{profile?.free_fire_region && <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3 py-1.5 backdrop-blur-md"><MapPin className="h-3.5 w-3.5" />{profile.free_fire_region}</span>}</div>
-        <p className="mt-4 max-w-xl text-sm text-white/75">Tu espacio ANITRAX para compras, recompensas y saldo en un solo lugar.</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 font-mono backdrop-blur-md"><KeyRound className="h-3.5 w-3.5" />{profile?.customer_code || 'ANX'}</span>{profile?.free_fire_region && <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 backdrop-blur-md"><MapPin className="h-3.5 w-3.5" />{profile.free_fire_region}</span>}<span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 backdrop-blur-md">{referral.uses ?? 0} referidos</span></div>
+        <nav className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4" aria-label="Navegación del perfil"><Link to="/compras" className="flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-black transition hover:bg-white/85"><ShoppingBag className="h-4 w-4" />Compras</Link><Link to="/points" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-xs font-bold text-primary-foreground transition hover:brightness-110"><Users className="h-4 w-4" />POINTS</Link><Link to="/wallet" className="flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-black/35 px-3 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-black/55"><WalletCards className="h-4 w-4" />Wallet</Link></nav>
       </div>
     </section>
 
@@ -50,15 +45,6 @@ function Profile() {
       <Data label="LD / UID" value={uid} mono />
       <Data label="Cuentas guardadas" value={String(savedAccounts)} icon={<Users className="h-4 w-4" />} />
       <Data label="Puntos por referidos" value={String(referral.points_generated ?? 0)} icon={<BadgeCheck className="h-4 w-4" />} />
-    </section>
-
-    <section className="mt-4" aria-label="Accesos de la cuenta">
-      <div className="mb-3 flex items-center justify-between"><h2 className="font-heading text-xl font-bold">Accesos rápidos</h2></div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <QuickLink to="/compras" icon={<ShoppingBag />} title="Mis compras" text="Pedidos y estados" />
-        <QuickLink to="/points" icon={<Users />} title="POINTS y referidos" text={`${referral.points_generated ?? 0} puntos generados`} />
-        <QuickLink to="/wallet" icon={<WalletCards />} title="ANITRAX Wallet" text="Consulta tu saldo" />
-      </div>
     </section>
 
     {referral.code && <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-primary/25 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
