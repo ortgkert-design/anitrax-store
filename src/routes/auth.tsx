@@ -22,6 +22,7 @@ export const Route = createFileRoute('/auth')({
 });
 
 type VerifiedPlayer = { uid: string; nickname: string; region: 'br' | 'sg' | 'ind' };
+type ReferralPreview = { valid: boolean; reason?: string; code?: string; owner?: { display_name: string; username: string; avatar_url?: string | null } | null };
 
 function errorMessage(error: unknown) {
   if (!(error instanceof Error)) return 'No se pudo obtener el nombre de Free Fire.';
@@ -43,6 +44,8 @@ function Auth() {
   const [checking, setChecking] = useState(false);
   const [status, setStatus] = useState('');
   const [player, setPlayer] = useState<VerifiedPlayer | null>(null);
+  const [referralCode, setReferralCode] = useState(search.ref ?? '');
+  const [referralPreview, setReferralPreview] = useState<ReferralPreview | null>(null);
   const [uid, setUid] = useState('');
   const { user } = useStore();
   const navigate = useNavigate();
@@ -86,6 +89,18 @@ function Auth() {
     };
   }, [lookup, reset, signup, uid]);
 
+  useEffect(() => {
+    if (!signup || reset) return;
+    const code = referralCode.trim().toUpperCase();
+    if (!code) { setReferralPreview(null); return; }
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const result = await (supabase as any).rpc('referral_code_preview', { _code: code });
+      if (active) setReferralPreview((result.data ?? { valid: false, reason: 'invalid_code' }) as ReferralPreview);
+    }, 250);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [referralCode, reset, signup]);
+
   return <>
     <style>{capturedCSS}</style>
     <main className="store-page flex min-h-[calc(100dvh-4rem)] max-w-2xl items-center justify-center py-8 sm:py-12">
@@ -117,6 +132,7 @@ function Auth() {
                 if (full_name.length < 2 || full_name.length > 80) throw new Error('Revisa tu nombre.');
                 const phone = String(f.get('phone') ?? '').replace(/[\s\-()]/g, '');
                 if (!/^\+?[0-9]{7,15}$/.test(phone)) throw new Error('Revisa tu número de teléfono.');
+                if (referralCode.trim() && !referralPreview?.valid) throw new Error('El código de referido no es válido. Revisa el código o déjalo vacío.');
                 const { data: su, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { username: player.nickname, full_name, free_fire_id: player.uid, free_fire_region: player.region, free_fire_nickname: player.nickname, free_fire_verified_at: new Date().toISOString(), phone, referral_code: String(f.get('referral_code') ?? '').trim().toUpperCase() } } });
                 if (error) {
                   const m = error.message.toLowerCase();
@@ -139,7 +155,7 @@ function Auth() {
           {signup && !reset && <label className="field-label">Nombre completo<Input name="full_name" placeholder="Tu nombre" autoComplete="name" minLength={2} maxLength={80} required /></label>}
           {signup && !reset && <section className="space-y-3 rounded-lg border border-border bg-background p-4"><div><p className="text-xs font-bold uppercase tracking-wider text-primary">Nombre de Free Fire</p><p className="text-sm text-muted-foreground">Escribe tu LD y espera un momento para que aparezca el nombre real.</p></div><label className="field-label">LD / UID<Input name="free_fire_id" value={uid} onChange={e => { setUid(e.target.value.replace(/\D/g, '')); setPlayer(null); }} placeholder="Ej. 123456789" inputMode="numeric" pattern="[0-9]{5,15}" maxLength={15} required /></label>{checking && <p className="text-xs text-muted-foreground" role="status">Buscando nombre…</p>}{player && <div className="rounded-md border border-border bg-card p-3" role="status"><p className="text-xs text-muted-foreground">Nombre encontrado</p><p className="mt-1 font-heading text-xl font-bold">{player.nickname}</p><p className="font-mono text-xs text-muted-foreground">LD {player.uid}</p></div>}</section>}
           {signup && !reset && <label className="field-label">Número de teléfono<Input name="phone" type="tel" placeholder="Ej. 5512345678" autoComplete="tel" maxLength={20} required /></label>}
-          {signup && !reset && <label className="field-label">Código de referido (opcional)<Input name="referral_code" defaultValue={search.ref} readOnly={Boolean(search.ref)} maxLength={80} /></label>}
+          {signup && !reset && <label className="field-label">Código de referido (opcional)<Input name="referral_code" value={referralCode} onChange={e => setReferralCode(e.target.value.toUpperCase())} readOnly={Boolean(search.ref)} maxLength={80} />{referralPreview?.valid && referralPreview.owner ? <span className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><img src={referralPreview.owner.avatar_url || logo.url} alt="" className="h-7 w-7 rounded-full object-cover" /><span>Invitado por <strong className="text-foreground">{referralPreview.owner.display_name}</strong> · @{referralPreview.owner.username}</span></span> : referralCode.trim() && referralPreview && <span className="mt-2 block text-xs text-destructive">{referralPreview.reason === 'own_code' ? 'No puedes usar tu propio código.' : 'No encontramos ese código.'}</span>}</label>}
           <label className="field-label">Correo electrónico<Input name="email" placeholder="Correo electrónico" type="email" autoComplete="email" required maxLength={255} /></label>
           {!reset && <label className="field-label">Contraseña<div className="flex gap-2"><Input name="password" placeholder="Contraseña" type={show ? 'text' : 'password'} required minLength={8} maxLength={128} autoComplete={signup ? 'new-password' : 'current-password'} /><Button type="button" variant="outline" aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setShow(!show)}>{show ? 'Ocultar' : 'Ver'}</Button></div></label>}
           <Button disabled={busy || checking || (signup && !player)} className="w-full">{busy ? 'Procesando…' : reset ? 'Enviar enlace' : signup ? 'Registrarme' : 'Entrar'}</Button>

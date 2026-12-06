@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
 import { ArrowUpRight, BadgeCheck, KeyRound, MapPin, ShoppingBag, UserRound, Users, WalletCards } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { accountOptions } from '@/lib/store-queries';
+import { setReferral } from '@/lib/points/points.functions';
 import { seo } from '@/lib/commerce';
 import mascot from '@/assets/mascot_character.jpg.asset.json';
+import { toast } from 'sonner';
 
 export const Route = createFileRoute('/_authenticated/perfil')({
   head: () => seo('Mi perfil', 'Consulta tu perfil de cliente en ANITRAX STORE.'),
@@ -22,7 +27,11 @@ function Profile() {
   const profileImage = profileSettings.profile_image_url || mascot.url;
   const profileCover = profileSettings.profile_cover_url || mascot.url;
   const profileCoverIsVideo = /\.(mp4|webm|ogg|mov)(?:[?#]|$)/i.test(profileCover);
-  const referral = (data.referral && typeof data.referral === 'object' && !Array.isArray(data.referral) ? data.referral : {}) as { code?: string | null; uses?: number; points_generated?: number };
+  const referral = (data.referral && typeof data.referral === 'object' && !Array.isArray(data.referral) ? data.referral : {}) as { code?: string | null; linked_code?: string | null; linked_owner?: { display_name?: string; username?: string; avatar_url?: string | null } | null; uses?: number; purchases?: number; points_generated?: number };
+  const [referralInput, setReferralInput] = useState(referral.linked_code ?? '');
+  const [referralBusy, setReferralBusy] = useState(false);
+  const saveReferral = useServerFn(setReferral);
+  const qc = useQueryClient();
   const savedAccounts = data.savedLds?.length ?? 0;
 
   return <main className="store-page max-w-5xl pb-8">
@@ -52,6 +61,12 @@ function Profile() {
       <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Tu código de invitación</p><p className="mt-1 font-mono text-xl font-bold tracking-wide">{referral.code}</p><p className="mt-1 text-sm text-muted-foreground">Comparte tu código y consulta tus recompensas en POINTS.</p></div>
       <Button asChild variant="outline" className="shrink-0"><Link to="/points">Ver referidos <ArrowUpRight className="h-4 w-4" /></Link></Button>
     </section>}
+    <section className="mt-5 border-b border-border py-4">
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Código vinculado a tu cuenta</p>
+      {referral.linked_owner && <div className="mt-3 flex items-center gap-3"><img src={referral.linked_owner.avatar_url || mascot.url} alt="" className="h-10 w-10 rounded-full object-cover" /><div><strong>{referral.linked_owner.display_name}</strong><p className="text-xs text-muted-foreground">@{referral.linked_owner.username}</p></div></div>}
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row"><Input value={referralInput} onChange={e => setReferralInput(e.target.value.toUpperCase())} placeholder="Código de otro usuario" maxLength={80} aria-label="Código referido vinculado" /><Button disabled={referralBusy} onClick={async () => { setReferralBusy(true); try { await saveReferral({ data: { code: referralInput.trim() || null } }); await qc.invalidateQueries({ queryKey: ['account'] }); toast.success(referralInput.trim() ? 'Código vinculado' : 'Código retirado'); } catch (error) { toast.error(error instanceof Error ? error.message : 'No se pudo actualizar el código'); } finally { setReferralBusy(false); } }}>{referralBusy ? 'Guardando…' : referralInput.trim() ? 'Cambiar código' : 'Quitar código'}</Button></div>
+      <p className="mt-2 text-xs text-muted-foreground">Puedes cambiarlo o quitarlo. Solo se muestra el nombre y la foto pública del dueño; nunca su correo o teléfono.</p>
+    </section>
   </main>;
 }
 

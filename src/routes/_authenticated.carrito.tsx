@@ -43,8 +43,11 @@ export const Route = createFileRoute("/_authenticated/carrito")({
 type ReferralCheckout = {
   available: boolean;
   code: string | null;
+  linked_code?: string | null;
+  linked_owner?: { display_name?: string; username?: string; avatar_url?: string | null } | null;
   status: string | null;
   uses: number;
+  purchases?: number;
   points_generated: number;
 };
 type Region = "br" | "sg" | "ind";
@@ -307,7 +310,7 @@ function Cart() {
     }
     return savedLds[0];
   }, [accountData.profile, profileVerification, savedLds]);
-  const [useReferral, setUseReferral] = useState(Boolean(referral.available && referral.code));
+  const [useReferral, setUseReferral] = useState(Boolean(referral.available && referral.linked_code));
   const [useWallet, setUseWallet] = useState(false);
   const [useReal, setUseReal] = useState(false);
   const [usePromo, setUsePromo] = useState(false);
@@ -498,7 +501,7 @@ function Cart() {
       use_real: useReal,
       use_promo: usePromo,
       region,
-      referral_code: useReferral ? referral.code : null,
+      referral_code: useReferral ? (referral.linked_code ?? null) : null,
       use_referral: useReferral,
     });
     if (!needsMethod && !selectedMethod) {
@@ -814,7 +817,7 @@ function Cart() {
                   </Button>
                 </div>
               </div>
-              {referral.available && referral.code && (
+              {referral.available && referral.linked_code && (
                 <label className="cart-referral">
                   <input
                     type="checkbox"
@@ -823,9 +826,9 @@ function Cart() {
                   />
                   <span>
                     <strong>
-                      <Users aria-hidden="true" /> Usar código {referral.code}
+                      <Users aria-hidden="true" /> Aplicar automáticamente el código {referral.linked_code}
                     </strong>
-                    <small>Puedes quitarlo antes de crear el pedido.</small>
+                    <small>{referral.linked_owner?.display_name ? `Dueño: ${referral.linked_owner.display_name}. ` : ""}Puedes quitarlo antes de crear el pedido.</small>
                   </span>
                 </label>
               )}
