@@ -5,6 +5,7 @@ import {
   createCentralOneOrder,
   getCentralOneOrder,
 } from "@/lib/central-one/central-one.api";
+import { ProviderStockUnavailableError, assertProviderStock } from "@/lib/provider-stock.server";
 
 type SupabaseLike = {
   rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
@@ -75,7 +76,7 @@ function isRetryableError(error: unknown) {
   if (error instanceof HexzApiError || error instanceof CentralOneApiError) {
     return error.status === 408 || error.status === 409 || error.status === 425 || error.status === 429 || error.status >= 500;
   }
-  return error instanceof Error && /timeout|temporarily|unavailable|maintenance|retry/i.test(error.message);
+  return error instanceof ProviderStockUnavailableError || (error instanceof Error && /timeout|temporarily|unavailable|maintenance|retry|out.of.stock/i.test(error.message));
 }
 
 function errorDetails(error: unknown) {
@@ -92,7 +93,7 @@ async function finish(db: SupabaseLike, deliveryId: string, values: Record<strin
   return result.data;
 }
 
-async function createOrRefreshDelivery(delivery: Delivery): Promise<ProviderResult> {
+async function createOrRefreshDelivery(delivery: Delivery, dbForDelivery: SupabaseLike): Promise<ProviderResult> {
   if (delivery.provider === "hexz") {
     if (process.env["HEXZ_AUTO_PURCHASE_ENABLED"] !== "true") {
       throw new Error("AUTO_PURCHASE_DISABLED");
@@ -109,6 +110,7 @@ async function createOrRefreshDelivery(delivery: Delivery): Promise<ProviderResu
         response: safeResponse(payload),
       };
     }
+    await assertProviderStock(dbForDelivery, "hexz", delivery.provider_product_id ?? "");
     const payload = await createHexzBooyahOrder({
       playerId: delivery.player_id,
       idempotencyKey: delivery.idempotency_key,
@@ -141,6 +143,7 @@ async function createOrRefreshDelivery(delivery: Delivery): Promise<ProviderResu
         response: safeResponse(payload),
       };
     }
+    await assertProviderStock(dbForDelivery, "central_one", delivery.provider_product_id ?? "");
     const payload = await createCentralOneOrder({
       productId: delivery.provider_product_id ?? "",
       playerId: delivery.player_id,
@@ -176,7 +179,7 @@ export async function processOrderDeliveries(db: SupabaseLike, orderId: string) 
     const delivery = claimed.data as Delivery;
 
     try {
-      const result = await createOrRefreshDelivery(delivery);
+      const result = await createOrRefreshDelivery(delivery, db);
       results.push(await finish(db, delivery.id, {
         _status: result.status,
         _provider_order_id: result.providerOrderId ?? null,
