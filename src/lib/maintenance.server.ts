@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
+import { storeImageUrl } from './store-image-url';
 
 export function maintenanceClient(token?: string) {
   const url = process.env['SUPABASE_URL'];
@@ -33,8 +34,7 @@ export async function readMaintenance(token?: string) {
   }
   let logoUrl = data?.logo_url ?? '';
   if (logoUrl.startsWith('brand/')) {
-    const signed = await db.storage.from('store-images').createSignedUrl(logoUrl, 3600);
-    logoUrl = signed.data?.signedUrl ?? '';
+    logoUrl = storeImageUrl(process.env['SUPABASE_URL'] ?? '', logoUrl);
   }
   return { enabled: data?.maintenance_enabled ?? false, message: data?.maintenance_message ?? 'Estamos en mantenimiento. Volveremos pronto.', logoUrl, isAdmin };
 }
