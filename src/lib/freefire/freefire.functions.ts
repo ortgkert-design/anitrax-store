@@ -24,8 +24,13 @@ async function attachPlayerAvatar(player: ReturnType<typeof extractPlayerIdentit
     const image = asRecord(await callFreeFire({ endpoint: 'image', itemID: avatarId }, requestKey));
     const contentType = typeof image['contentType'] === 'string' ? image['contentType'] : 'image/png';
     const data = typeof image['data'] === 'string' ? image['data'] : '';
-    return data ? { ...player, avatarUrl: `data:${contentType};base64,${data}` } : player;
-  } catch {
+    if (!data) {
+      console.warn('[FREE_FIRE] avatar response did not include image data');
+      return player;
+    }
+    return { ...player, avatarUrl: `data:${contentType};base64,${data}` };
+  } catch (error) {
+    console.warn('[FREE_FIRE] avatar lookup failed', error instanceof Error ? error.message : 'unknown error');
     return player;
   }
 }

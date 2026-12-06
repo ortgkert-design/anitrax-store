@@ -209,8 +209,8 @@ export function extractPlayerIdentity(value: FreeFireJson, requestedUid: string,
   if (!nickname || !accountId) {
     throw new FreeFireError('No se encontró un jugador con ese UID y región.', 'PLAYER_NOT_FOUND', { providerCode: 'RES_001', status: 404 });
   }
-  const returnedRegion = typeof basic['region'] === 'string' ? basic['region'].toLowerCase() : '';
-  const normalizedRegion = returnedRegion === 'sg' || returnedRegion === 'ind' || returnedRegion === 'br' ? returnedRegion : region;
+  const returnedRegion = typeof basic['region'] === 'string' ? basic['region'].trim().toLowerCase() : '';
+  const normalizedRegion = returnedRegion || region;
   return { uid: accountId, nickname, region: normalizedRegion, info: value };
 }
 
