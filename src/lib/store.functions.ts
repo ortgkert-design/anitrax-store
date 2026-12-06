@@ -15,10 +15,11 @@ export const getAccount=createServerFn({method:'POST'}).middleware([requireSupab
     console.error(`[ACCOUNT] profiles selected columns: ${p.error.message}`);
     p=await d.from('profiles').select('*').eq('id',context.userId).single();
   }
-  const [c,r,referral]=await Promise.all([
+  const [c,r,referral,saved]=await Promise.all([
     d.from('cart_items').select('id,user_id,product_id,quantity,products(id,name,image_url,price_mxn,price_usd,active,available,on_sale)').eq('user_id',context.userId),
     d.rpc('has_role',{_user_id:context.userId,_role:'admin'}),
     d.rpc('referral_checkout_status'),
+    (d as any).rpc('list_saved_free_fire_accounts'),
   ]);
   if(p.error){
     console.error(`[ACCOUNT] profiles fallback: ${p.error.message}`);
@@ -27,6 +28,7 @@ export const getAccount=createServerFn({method:'POST'}).middleware([requireSupab
   if(c.error)console.error(`[ACCOUNT] cart_items: ${c.error.message}`);
   if(r.error)console.error(`[ACCOUNT] has_role: ${r.error.message}`);
   if(referral.error)console.error(`[ACCOUNT] referral_checkout_status: ${referral.error.message}`);
+  if(saved.error)console.error(`[ACCOUNT] saved_free_fire_accounts: ${saved.error.message}`);
 
   const orderSelect='id,order_number,user_id,total,currency,payment_method,payment_method_id,payment_instructions,payment_reference,payment_rejection,receipt_path,free_fire_id,status,points_redeemed,points_discount_mxn,points_discount_currency,points_snapshot,wallet_recharged,wallet_promotional,created_at,pending_total,pending_total_mxn,exchange_rate,total_mxn_snapshot,payment_method_snapshot,external_payment_status,referral_code,referral_applied,referral_points,order_items(id,order_id,product_id,product_name,quantity,unit_price,unit_price_mxn_snapshot)';
   const extendedOrders=await d.from('orders').select(orderSelect).eq('user_id',context.userId).order('created_at',{ascending:false});
@@ -38,7 +40,7 @@ export const getAccount=createServerFn({method:'POST'}).middleware([requireSupab
     orderRows=(legacyOrders.data??[]) as AccountOrder[];
   }
   await Promise.all((c.data??[]).filter(row=>row.products?.image_url.startsWith('products/')).map(async row=>{const signed=await d.storage.from('store-images').createSignedUrl(row.products!.image_url,3600);row.products!.image_url=signed.data?.signedUrl??'';}));
-  return {profile:p.data,cart:c.data??[],orders:orderRows,isAdmin:r.data===true,referral:referral.data??{available:false,code:null,status:null,uses:0,points_generated:0},savedLds:[]};
+  return {profile:p.data,cart:c.data??[],orders:orderRows,isAdmin:r.data===true,referral:referral.data??{available:false,code:null,status:null,uses:0,points_generated:0},savedLds:saved.data??[]};
 });
 export const getAdmin=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const d=context.supabase;const r=await d.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(r.error||!r.data)throw new Error('Acceso denegado');const [p,c,o,u,m,bn]=await Promise.all([d.from('products').select('*').order('created_at',{ascending:false}),d.from('categories').select('*').order('sort_order'),d.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}),d.from('profiles').select('*'),d.from('payment_methods').select('*'),d.from('site_banners').select('*').order('sort_order')]);const bannerRows=bn.error?.code==='PGRST205'?[]:(bn.data??[]);if(p.error||c.error||o.error||u.error||m.error||(bn.error&&bn.error.code!=='PGRST205'))throw new Error('No se pudo cargar administración');await Promise.all(bannerRows.filter(row=>row.image_url.startsWith('banners/')).map(async row=>{const signed=await d.storage.from('store-images').createSignedUrl(row.image_url,3600);row.image_url=signed.data?.signedUrl??'';}));return {products:p.data??[],categories:c.data??[],orders:o.data??[],profiles:u.data??[],methods:m.data??[],banners:bannerRows};});
 export const updateProfile=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(v=>profileSchema.parse(v)).handler(async({context,data})=>{const {error}=await context.supabase.from('profiles').update(data).eq('id',context.userId);if(error)throw new Error(error.message);return true;});

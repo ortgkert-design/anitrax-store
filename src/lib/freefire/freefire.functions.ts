@@ -121,7 +121,7 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
   .handler(async ({ context, data }) => {
     try {
       const regions = data.region ? [data.region] : (['br', 'sg', 'ind'] as const);
-      let player: ReturnType<typeof extractPlayerIdentity> | undefined;
+      let player: Awaited<ReturnType<typeof attachPlayerAvatar>> | undefined;
       let lastError: unknown;
       for (const region of regions) {
         try {
@@ -134,6 +134,21 @@ export const saveFreeFireVerification = createServerFn({ method: 'POST' })
         }
       }
       if (!player) throw lastError ?? new Error('No se encontró información para ese LD.');
+      const currentProfile = await context.supabase
+        .from('profiles')
+        .select('free_fire_id')
+        .eq('id', context.userId)
+        .single();
+      const saveResult = await (context.supabase as any).rpc('save_free_fire_account', {
+        _uid: player.uid,
+        _region: player.region,
+        _nickname: player.nickname,
+        _details: player.info ?? {},
+        _avatar_url: 'avatarUrl' in player ? player.avatarUrl : '',
+        _context: 'carrito',
+        _make_default: !currentProfile.data?.free_fire_id,
+      });
+      if (saveResult.error) throw new Error('No se pudo guardar este LD.');
       return { ok: true as const, player };
     } catch (error) {
       if (error instanceof Error && error.message === 'No se pudo guardar este LD.') throw error;
