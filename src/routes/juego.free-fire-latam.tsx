@@ -106,7 +106,9 @@ function FreeFirePage() {
         product.active !== false &&
         group.id === "evo-max"
           ? Boolean(data.settings?.evo_max_enabled) && product.is_evo_max
-          : !product.is_evo_max && group.matches(productSearchValue(product, data.categories)),
+          : !product.is_evo_max && (group.id === "extras"
+            ? !productGroups.slice(0, -1).some((candidate) => candidate.matches(productSearchValue(product, data.categories)))
+            : group.matches(productSearchValue(product, data.categories))),
       )
       .map((product) => ({ id: product.id, name: product.name }));
     return { ...group, products, productIds: products.map((product) => product.id) };
