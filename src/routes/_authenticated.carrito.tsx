@@ -329,7 +329,12 @@ function Cart() {
     staleTime: 15000,
   });
   const wallet = quoteData?.wallet;
-  const walletUsed = Boolean(wallet && wallet.recharged + wallet.promotional > 0);
+  const walletUsed = Boolean(
+    useWallet &&
+      (useReal || usePromo) &&
+      wallet &&
+      wallet.recharged + wallet.promotional > 0,
+  );
   const needsMethod = !walletUsed || (wallet?.due ?? 0) > 0;
   const prices = accountData.cart.map((item) =>
     item.products ? priceFor(item.products, currency, catalog.settings?.mxn_per_usd ?? null) : null,
@@ -683,7 +688,7 @@ function Cart() {
                         : "La consulta empieza automáticamente al escribir un LD válido."}
                     </span>
                   </label>
-                  {identity && <PlayerIdentityCard identity={identity} alternate />}
+                  {identity && <PlayerIdentityCard identity={identity} alternate compact />}
                 </div>
               )}
 

@@ -21,7 +21,12 @@ async function attachPlayerAvatar(player: ReturnType<typeof extractPlayerIdentit
   const avatarId = typeof profile['avatarId'] === 'string' || typeof profile['avatarId'] === 'number' ? String(profile['avatarId']) : '';
   if (!/^\d{1,30}$/.test(avatarId)) return player;
   try {
-    const image = asRecord(await callFreeFire({ endpoint: 'image', itemID: avatarId }, requestKey));
+    const image = asRecord(await Promise.race([
+      callFreeFire({ endpoint: 'image', itemID: avatarId }, requestKey),
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('avatar lookup timeout')), 1800);
+      }),
+    ]));
     const contentType = typeof image['contentType'] === 'string' ? image['contentType'] : 'image/png';
     const data = typeof image['data'] === 'string' ? image['data'] : '';
     if (!data) {
