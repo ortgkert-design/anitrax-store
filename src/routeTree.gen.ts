@@ -14,8 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as MantenimientoRouteImport } from './routes/mantenimiento'
+import { Route as PoliticaPayRouteImport } from './routes/politica-pay'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as ReembolsosRouteImport } from './routes/reembolsos'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SoporteRouteImport } from './routes/soporte'
+import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAdminPayRouteImport } from './routes/_authenticated.admin-pay'
 import { Route as AuthenticatedAdminPointsRouteImport } from './routes/_authenticated.admin-points'
@@ -55,6 +59,21 @@ const MantenimientoRoute = MantenimientoRouteImport.update({
   path: '/mantenimiento',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoliticaPayRoute = PoliticaPayRouteImport.update({
+  id: '/politica-pay',
+  path: '/politica-pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReembolsosRoute = ReembolsosRouteImport.update({
+  id: '/reembolsos',
+  path: '/reembolsos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -63,6 +82,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SoporteRoute = SoporteRouteImport.update({
   id: '/soporte',
   path: '/soporte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -143,8 +167,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/mantenimiento': typeof MantenimientoRoute
+  '/politica-pay': typeof PoliticaPayRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/reembolsos': typeof ReembolsosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
+  '/terminos': typeof TerminosRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-pay': typeof AuthenticatedAdminPayRoute
   '/admin-points': typeof AuthenticatedAdminPointsRoute
@@ -165,8 +193,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/mantenimiento': typeof MantenimientoRoute
+  '/politica-pay': typeof PoliticaPayRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/reembolsos': typeof ReembolsosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
+  '/terminos': typeof TerminosRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-pay': typeof AuthenticatedAdminPayRoute
   '/admin-points': typeof AuthenticatedAdminPointsRoute
@@ -189,8 +221,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/mantenimiento': typeof MantenimientoRoute
+  '/politica-pay': typeof PoliticaPayRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/reembolsos': typeof ReembolsosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
+  '/terminos': typeof TerminosRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-pay': typeof AuthenticatedAdminPayRoute
   '/_authenticated/admin-points': typeof AuthenticatedAdminPointsRoute
@@ -213,8 +249,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/catalogo'
     | '/mantenimiento'
+    | '/politica-pay'
+    | '/privacidad'
+    | '/reembolsos'
     | '/reset-password'
     | '/soporte'
+    | '/terminos'
     | '/admin'
     | '/admin-pay'
     | '/admin-points'
@@ -235,8 +275,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/catalogo'
     | '/mantenimiento'
+    | '/politica-pay'
+    | '/privacidad'
+    | '/reembolsos'
     | '/reset-password'
     | '/soporte'
+    | '/terminos'
     | '/admin'
     | '/admin-pay'
     | '/admin-points'
@@ -258,8 +302,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/catalogo'
     | '/mantenimiento'
+    | '/politica-pay'
+    | '/privacidad'
+    | '/reembolsos'
     | '/reset-password'
     | '/soporte'
+    | '/terminos'
     | '/_authenticated/admin'
     | '/_authenticated/admin-pay'
     | '/_authenticated/admin-points'
@@ -282,8 +330,12 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CatalogoRoute: typeof CatalogoRoute
   MantenimientoRoute: typeof MantenimientoRoute
+  PoliticaPayRoute: typeof PoliticaPayRoute
+  PrivacidadRoute: typeof PrivacidadRoute
+  ReembolsosRoute: typeof ReembolsosRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SoporteRoute: typeof SoporteRoute
+  TerminosRoute: typeof TerminosRoute
   ApiHealthRoute: typeof ApiHealthRoute
   JuegoFreeFireLatamRoute: typeof JuegoFreeFireLatamRoute
 }
@@ -325,6 +377,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MantenimientoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/politica-pay': {
+      id: '/politica-pay'
+      path: '/politica-pay'
+      fullPath: '/politica-pay'
+      preLoaderRoute: typeof PoliticaPayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reembolsos': {
+      id: '/reembolsos'
+      path: '/reembolsos'
+      fullPath: '/reembolsos'
+      preLoaderRoute: typeof ReembolsosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -337,6 +410,13 @@ declare module '@tanstack/react-router' {
       path: '/soporte'
       fullPath: '/soporte'
       preLoaderRoute: typeof SoporteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -479,8 +559,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CatalogoRoute: CatalogoRoute,
   MantenimientoRoute: MantenimientoRoute,
+  PoliticaPayRoute: PoliticaPayRoute,
+  PrivacidadRoute: PrivacidadRoute,
+  ReembolsosRoute: ReembolsosRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SoporteRoute: SoporteRoute,
+  TerminosRoute: TerminosRoute,
   ApiHealthRoute: ApiHealthRoute,
   JuegoFreeFireLatamRoute: JuegoFreeFireLatamRoute,
 }
