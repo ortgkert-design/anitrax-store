@@ -4,6 +4,7 @@ import { attachAuth } from "@/lib/attach-auth";
 import { maintenanceGuard } from '@/lib/maintenance-middleware';
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+import { isDesktopHtmlRequest, mobileOnlyResponse } from "@/lib/mobile-access";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -18,6 +19,11 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
       headers: { "content-type": "text/html; charset=utf-8" },
     });
   }
+});
+
+const mobileOnlyGuard = createMiddleware().server(async ({ next, request }) => {
+  if (isDesktopHtmlRequest(request)) return mobileOnlyResponse();
+  return next();
 });
 
 // Start installs this automatically when src/start.ts is absent; defining the
@@ -35,5 +41,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth, attachAuth, maintenanceGuard],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [mobileOnlyGuard, errorMiddleware, csrfMiddleware],
 }));

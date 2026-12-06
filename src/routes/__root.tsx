@@ -17,6 +17,7 @@ import {Toaster} from '@/components/ui/sonner';
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MaintenanceGate } from '@/components/MaintenanceGate';
+import { MobileOnlyGate } from '@/components/MobileOnlyGate';
 
 function NotFoundComponent() {
   return (
@@ -137,9 +138,11 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <StoreProvider><MaintenanceGate><StoreHeader/><Outlet/><StoreNav/></MaintenanceGate><Toaster/></StoreProvider>
-    </QueryClientProvider>
+    <MobileOnlyGate>
+      <QueryClientProvider client={queryClient}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <StoreProvider><MaintenanceGate><StoreHeader/><Outlet/><StoreNav/></MaintenanceGate><Toaster/></StoreProvider>
+      </QueryClientProvider>
+    </MobileOnlyGate>
   );
 }
