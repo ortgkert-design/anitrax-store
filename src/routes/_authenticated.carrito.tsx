@@ -323,7 +323,7 @@ function Cart() {
     if (
       usingOtherLd ||
       !defaultIdentity?.uid ||
-      hasDetails(defaultIdentity.details) ||
+      (hasDetails(defaultIdentity.details) && defaultIdentity.avatarUrl) ||
       verifiedDefault.current === defaultIdentity.uid
     ) {
       return;
