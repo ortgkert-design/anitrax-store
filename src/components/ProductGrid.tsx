@@ -108,7 +108,7 @@ export function ProductGrid({
           <article
             id={`product-${p.id}`}
             key={p.id}
-            className={`product-card product-card--premium ${featuredStyle ? "product-card--featured" : ""}`}
+            className={`product-card product-card--premium ${featuredStyle ? "product-card--featured" : ""} ${evoMax ? "product-card--evo-max" : ""}`}
           >
             <div className="product-card__media">
               <span className="product-card__category">
@@ -142,10 +142,20 @@ export function ProductGrid({
                 <span className="product-card__delivery">Entrega digital</span>
               </div>
               <h3>{p.name}</h3>
-              {evoMax && p.is_evo_max && <p className="mt-1 text-sm font-semibold text-primary">Nivel {p.evo_from_level} → {p.evo_to_level} · {p.evo_fragments_required} fragmentos requeridos</p>}
-              <p className="product-card__description">
-                {p.description || "Producto digital con entrega rápida y validación segura."}
-              </p>
+              {evoMax && p.is_evo_max ? (
+                <details className="product-card__details">
+                  <summary>Ver niveles y detalles</summary>
+                  <div className="product-card__details-content">
+                    <p className="font-semibold text-primary">Nivel {p.evo_from_level} → {p.evo_to_level}</p>
+                    <p>{p.evo_fragments_required} fragmentos requeridos</p>
+                    <p>{p.description || "Oferta de arma EVO con entrega segura."}</p>
+                  </div>
+                </details>
+              ) : (
+                <p className="product-card__description">
+                  {p.description || "Producto digital con entrega rápida y validación segura."}
+                </p>
+              )}
               <div className="product-card__footer">
                 <div className="product-card__price">
                   <strong>{money(price, currency)}</strong>
