@@ -510,6 +510,255 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_pay_tier_rules: {
+        Row: {
+          code: string
+          name: string
+          criteria: Json
+          max_credit_mxn: number | null
+          enabled: boolean
+          approval_status: string
+          version: number
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string
+          name?: string
+          criteria?: Json
+          max_credit_mxn?: number | null
+          enabled?: boolean
+          approval_status?: string
+          version?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          name?: string
+          criteria?: Json
+          max_credit_mxn?: number | null
+          enabled?: boolean
+          approval_status?: string
+          version?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      finance_pay_evaluations: {
+        Row: {
+          id: string
+          customer_id: string
+          tier_code: string | null
+          eligible: boolean
+          initial_limit_mxn: number
+          credit_available_mxn: number
+          metrics: Json
+          rules_version: number
+          evaluated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          customer_id?: string
+          tier_code?: string | null
+          eligible?: boolean
+          initial_limit_mxn?: number
+          credit_available_mxn?: number
+          metrics?: Json
+          rules_version?: number
+          evaluated_at?: string
+        }
+        Update: {
+          id?: string
+          customer_id?: string
+          tier_code?: string | null
+          eligible?: boolean
+          initial_limit_mxn?: number
+          credit_available_mxn?: number
+          metrics?: Json
+          rules_version?: number
+          evaluated_at?: string
+        }
+        Relationships: []
+      }
+      finance_pay_delinquencies: {
+        Row: {
+          id: string
+          customer_id: string
+          account_id: string
+          installment_id: string | null
+          status: string
+          overdue_days: number
+          pending_balance_mxn: number
+          proposed_restructure_id: string | null
+          created_at: string
+          resolved_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          customer_id?: string
+          account_id?: string
+          installment_id?: string | null
+          status?: string
+          overdue_days?: number
+          pending_balance_mxn?: number
+          proposed_restructure_id?: string | null
+          created_at?: string
+          resolved_at?: string | null
+        }
+        Update: {
+          id?: string
+          customer_id?: string
+          account_id?: string
+          installment_id?: string | null
+          status?: string
+          overdue_days?: number
+          pending_balance_mxn?: number
+          proposed_restructure_id?: string | null
+          created_at?: string
+          resolved_at?: string | null
+        }
+        Relationships: []
+      }
+      finance_pay_statements: {
+        Row: {
+          id: string
+          customer_id: string
+          account_id: string
+          period_start: string
+          period_end: string
+          cut_off_at: string
+          due_at: string | null
+          purchases_total_mxn: number
+          principal_pending_mxn: number
+          interest_total_mxn: number
+          payments_total_mxn: number
+          total_due_mxn: number
+          status: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          customer_id?: string
+          account_id?: string
+          period_start?: string
+          period_end?: string
+          cut_off_at?: string
+          due_at?: string | null
+          purchases_total_mxn?: number
+          principal_pending_mxn?: number
+          interest_total_mxn?: number
+          payments_total_mxn?: number
+          total_due_mxn?: number
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          customer_id?: string
+          account_id?: string
+          period_start?: string
+          period_end?: string
+          cut_off_at?: string
+          due_at?: string | null
+          purchases_total_mxn?: number
+          principal_pending_mxn?: number
+          interest_total_mxn?: number
+          payments_total_mxn?: number
+          total_due_mxn?: number
+          status?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      finance_pay_restructures: {
+        Row: {
+          id: string
+          customer_id: string
+          account_id: string
+          plan_id: string | null
+          status: string
+          principal_pending_mxn: number
+          additional_interest_mxn: number
+          total_due_mxn: number
+          terms: Json
+          idempotency_key: string
+          proposed_at: string
+          accepted_at: string | null
+          accepted_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          customer_id?: string
+          account_id?: string
+          plan_id?: string | null
+          status?: string
+          principal_pending_mxn?: number
+          additional_interest_mxn?: number
+          total_due_mxn?: number
+          terms?: Json
+          idempotency_key?: string
+          proposed_at?: string
+          accepted_at?: string | null
+          accepted_by?: string | null
+        }
+        Update: {
+          id?: string
+          customer_id?: string
+          account_id?: string
+          plan_id?: string | null
+          status?: string
+          principal_pending_mxn?: number
+          additional_interest_mxn?: number
+          total_due_mxn?: number
+          terms?: Json
+          idempotency_key?: string
+          proposed_at?: string
+          accepted_at?: string | null
+          accepted_by?: string | null
+        }
+        Relationships: []
+      }
+      finance_pay_payment_allocations: {
+        Row: {
+          id: string
+          customer_id: string
+          installment_id: string
+          operation_id: string
+          amount_mxn: number
+          principal_amount_mxn: number
+          interest_amount_mxn: number
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          customer_id?: string
+          installment_id?: string
+          operation_id?: string
+          amount_mxn?: number
+          principal_amount_mxn?: number
+          interest_amount_mxn?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          customer_id?: string
+          installment_id?: string
+          operation_id?: string
+          amount_mxn?: number
+          principal_amount_mxn?: number
+          interest_amount_mxn?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
       finance_points_movements: {
         Row: {
           created_at: string

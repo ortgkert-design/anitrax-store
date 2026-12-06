@@ -4,6 +4,7 @@ export const payOverviewSchema = z.object({
   enabled: z.boolean(),
   account: z.any().nullable(), tier: z.any().nullable(), tiers: z.array(z.any()), plans: z.array(z.any()),
   contracts: z.array(z.any()), installments: z.array(z.any()), requests: z.array(z.any()),
+  evaluations: z.array(z.any()), statements: z.array(z.any()), delinquencies: z.array(z.any()), restructures: z.array(z.any()),
 });
 export type PayOverview = z.infer<typeof payOverviewSchema>;
 export const payRequestSchema = z.object({
