@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleUserRound,
-  Coins,
   CreditCard,
   Globe2,
   Heart,
@@ -160,10 +159,24 @@ function customerError(error: unknown, fallback: string) {
 function PlayerIdentityCard({
   identity,
   alternate = false,
+  compact = false,
 }: {
   identity: LdIdentity;
   alternate?: boolean;
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <article className="player-identity-card player-identity-card--compact">
+        <div className="player-identity-card__top">
+          <div className="player-identity-card__avatar">
+            {identity.avatarUrl ? <img src={identity.avatarUrl} alt="" /> : <CircleUserRound aria-hidden="true" />}
+          </div>
+          <h3>{identity.nickname}</h3>
+        </div>
+      </article>
+    );
+  }
   const root = asRecord(identity.details);
   const payload = asRecord(root["data"]);
   const source = Object.keys(asRecord(root["basicInfo"])).length > 0 ? root : payload;
@@ -284,11 +297,13 @@ function Cart() {
           "Cuenta vinculada",
         region: accountData.profile.free_fire_region || profileVerification?.region || "br",
         details: profileVerification?.details,
+        ...(profileVerification?.avatarUrl ? { avatarUrl: profileVerification.avatarUrl } : {}),
       };
     }
     return savedLds[0];
   }, [accountData.profile, profileVerification, savedLds]);
   const [useReferral, setUseReferral] = useState(Boolean(referral.available && referral.code));
+  const [useWallet, setUseWallet] = useState(false);
   const [useReal, setUseReal] = useState(false);
   const [usePromo, setUsePromo] = useState(false);
   const [ld, setLd] = useState(defaultIdentity?.uid ?? "");
@@ -299,7 +314,6 @@ function Cart() {
   const [paymentStep, setPaymentStep] = useState(false);
   const [paymentSubmitted, setPaymentSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [points, setPoints] = useState(0);
   const [key] = useState(() => crypto.randomUUID());
   const verifiedDefault = useRef("");
 
@@ -309,8 +323,8 @@ function Cart() {
     error: quoteError,
     isFetching,
   } = useQuery({
-    queryKey: ["points-quote", currency, points, cartKey, useReal, usePromo],
-    queryFn: () => quote({ data: { currency, points, useReal, usePromo } }),
+    queryKey: ["points-quote", currency, cartKey, useWallet, useReal, usePromo],
+    queryFn: () => quote({ data: { currency, points: 0, useReal: useWallet && useReal, usePromo: useWallet && usePromo } }),
     enabled: accountData.cart.length > 0,
     staleTime: 15000,
   });
@@ -456,7 +470,7 @@ function Cart() {
       currency,
       ld,
       method: needsMethod ? method : null,
-      points,
+      points: 0,
       key,
       use_real: useReal,
       use_promo: usePromo,
@@ -648,7 +662,7 @@ function Cart() {
               </div>
 
               {!usingOtherLd && identity ? (
-                <PlayerIdentityCard identity={identity} />
+                <PlayerIdentityCard identity={identity} compact />
               ) : (
                 <div className="cart-ld-lookup">
                   <label className="field-label">
@@ -715,50 +729,10 @@ function Cart() {
                   </div>
                 </div>
               )}
-              <div className="cart-security-note">
-                <ShieldCheck aria-hidden="true" />
-                <span>
-                  La información se verifica en el servidor con Free Fire Community. Tus LD alternos se
-                  guardan en este navegador para acceso rápido, pero cada compra vuelve a validar el UID.
-                </span>
-              </div>
             </Step>
 
             <Step number="3" title="Descuentos y saldo">
               <div className="cart-options-grid">
-                <div className="cart-option-card">
-                  <div className="cart-option-card__title">
-                    <Coins aria-hidden="true" />
-                    <h3>ANITRAX POINTS</h3>
-                  </div>
-                  <p>
-                    {quoteData?.balance ?? "…"} disponibles · máximo {quoteData?.max_points ?? "…"}{" "}
-                    en este pedido
-                  </p>
-                  <label className="field-label">
-                    Puntos a utilizar
-                    <Input
-                      aria-label="Puntos a utilizar"
-                      type="number"
-                      min="0"
-                      step={quoteData?.config.redemption_points ?? 100}
-                      value={points}
-                      onChange={(event) => setPoints(Number(event.target.value))}
-                    />
-                  </label>
-                  {quoteData && (
-                    <strong className="cart-option-card__accent">
-                      Descuento: {money(quoteData.discount, currency)}
-                    </strong>
-                  )}
-                  {quoteData?.incompatible && (
-                    <small>El carrito contiene productos en oferta y no admite canje.</small>
-                  )}
-                  {quoteError && <small className="text-destructive">{quoteError.message}</small>}
-                  <Button asChild variant="link" size="sm" className="px-0">
-                    <Link to="/points">Ver condiciones</Link>
-                  </Button>
-                </div>
                 <div className="cart-option-card">
                   <div className="cart-option-card__title">
                     <Wallet aria-hidden="true" />
@@ -766,30 +740,45 @@ function Cart() {
                   </div>
                   {wallet?.active ? (
                     <div className="space-y-3">
-                      <label className="cart-check">
+                      <label className="cart-check cart-wallet-toggle">
                         <input
                           type="checkbox"
-                          checked={usePromo}
-                          disabled={wallet.promotional_balance <= 0}
-                          onChange={(event) => setUsePromo(event.target.checked)}
+                          checked={useWallet}
+                          disabled={wallet.promotional_balance <= 0 && wallet.recharged_balance <= 0}
+                          onChange={(event) => {
+                            const enabled = event.target.checked;
+                            setUseWallet(enabled);
+                            setUsePromo(enabled);
+                            setUseReal(enabled);
+                          }}
                         />
                         <span>
-                          Saldo promocional
-                          <small>Disponible: {money(wallet.promotional_balance, "MXN")}</small>
+                          <strong>Usar ANITRAX WALLET</strong>
+                          <small>Marca esta opción para aplicar tu saldo al pedido.</small>
                         </span>
                       </label>
-                      <label className="cart-check">
-                        <input
-                          type="checkbox"
-                          checked={useReal}
-                          disabled={wallet.recharged_balance <= 0}
-                          onChange={(event) => setUseReal(event.target.checked)}
-                        />
-                        <span>
-                          Saldo real
-                          <small>Disponible: {money(wallet.recharged_balance, "MXN")}</small>
-                        </span>
-                      </label>
+                      {useWallet && (
+                        <div className="cart-wallet-balances">
+                          <label className="cart-check">
+                            <input
+                              type="checkbox"
+                              checked={usePromo}
+                              disabled={wallet.promotional_balance <= 0}
+                              onChange={(event) => setUsePromo(event.target.checked)}
+                            />
+                            <span>Saldo promocional<small>Disponible: {money(wallet.promotional_balance, "MXN")}</small></span>
+                          </label>
+                          <label className="cart-check">
+                            <input
+                              type="checkbox"
+                              checked={useReal}
+                              disabled={wallet.recharged_balance <= 0}
+                              onChange={(event) => setUseReal(event.target.checked)}
+                            />
+                            <span>Saldo real<small>Disponible: {money(wallet.recharged_balance, "MXN")}</small></span>
+                          </label>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <p>Wallet disponible para compras en MXN.</p>
