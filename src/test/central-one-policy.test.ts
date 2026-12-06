@@ -6,12 +6,21 @@ import {
   getCentralOneFreeFireDiamonds,
   getCentralOneFreeFireFragments,
   getCentralOneFreeFireLevelPasses,
+  getCentralOneLatamAdminCatalog,
+  isCentralOneEvoBoxItem,
+  isCentralOneEvoFragmentItem,
+  isCentralOneLatamItem,
+  isCentralOneLevelUpgradeItem,
+  isCentralOneMonthlyCardItem,
+  isCentralOneWeeklyBasicCardItem,
+  isCentralOneWeeklyCardItem,
   isCentralOneLevelPassItem,
   isCentralOneFreeFireItem,
   isCentralOneSellable,
   isCentralOneTerminalStatus,
   shouldExposeCentralOneStock,
 } from "@/lib/central-one/central-one.api";
+import type { CentralOneCatalogItem } from "@/lib/central-one/central-one.api";
 
 const diamonds = {
   product_id: "diamond-110",
@@ -115,6 +124,28 @@ describe("Política segura de Central One", () => {
       ],
       note: "pedido interno 42",
     });
+  });
+
+  it("muestra en el panel únicamente las categorías LATAM solicitadas", () => {
+    const latamItems: CentralOneCatalogItem[] = [
+      { ...diamonds, region: "LATAM" },
+      { ...levelPass, name: "Paquete de mejora de nivel - Nivel", region: "LATAM" },
+      { ...levelPass, product_id: "evo-box", name: "Free Fire Caja EVO", region: "LATAM" },
+      { ...levelPass, product_id: "evo-fragment", name: "Free Fire Fragmentos EVO", region: "LATAM" },
+      { ...levelPass, product_id: "weekly-basic", name: "Tarjeta semanal básica", region: "LATAM" },
+      { ...levelPass, product_id: "weekly", name: "Tarjeta semanal", region: "LATAM" },
+      { ...levelPass, product_id: "monthly", name: "Tarjeta mensual", region: "LATAM" },
+    ];
+    const usItem = { ...latamItems[0]!, product_id: "diamond-us", region: "US" };
+    expect(isCentralOneLatamItem(latamItems[0]!)).toBe(true);
+    expect(isCentralOneLatamItem(usItem)).toBe(false);
+    expect(isCentralOneLevelUpgradeItem(latamItems[1]!)).toBe(true);
+    expect(isCentralOneEvoBoxItem(latamItems[2]!)).toBe(true);
+    expect(isCentralOneEvoFragmentItem(latamItems[3]!)).toBe(true);
+    expect(isCentralOneWeeklyBasicCardItem(latamItems[4]!)).toBe(true);
+    expect(isCentralOneWeeklyCardItem(latamItems[5]!)).toBe(true);
+    expect(isCentralOneMonthlyCardItem(latamItems[6]!)).toBe(true);
+    expect(getCentralOneLatamAdminCatalog([...latamItems, usItem]).diamonds).toEqual([latamItems[0]!]);
   });
 
   it("rechaza LD vacío y no genera una compra parcial", () => {

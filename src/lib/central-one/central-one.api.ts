@@ -265,6 +265,57 @@ export function isCentralOneLevelPassItem(item: CentralOneCatalogItem) {
   return /pase\s*(de\s*)?nivel|level\s*pass/.test(text);
 }
 
+export function isCentralOneLatamItem(item: CentralOneCatalogItem) {
+  return isCentralOneFreeFireItem(item) && item.region?.trim().toLowerCase() === "latam";
+}
+
+function centralOneLatamText(item: CentralOneCatalogItem) {
+  return `${item.name} ${item.display_name || ""}`.toLowerCase();
+}
+
+export function isCentralOneLevelUpgradeItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneLatamItem(item)) return false;
+  return /paquete\s+de\s+mejora\s+de\s+nivel|level\s+upgrade\s+package/.test(centralOneLatamText(item));
+}
+
+export function isCentralOneEvoBoxItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneLatamItem(item)) return false;
+  return /caja\s*evo|evo\s*box|evo\s*crate/.test(centralOneLatamText(item));
+}
+
+export function isCentralOneEvoFragmentItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneLatamItem(item)) return false;
+  const text = centralOneLatamText(item);
+  return /fragmento|fragment/.test(text) && /evo/.test(text);
+}
+
+export function isCentralOneWeeklyBasicCardItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneLatamItem(item)) return false;
+  return /tarjeta\s+semanal\s+b[aá]sica|basic\s+weekly\s+card/.test(centralOneLatamText(item));
+}
+
+export function isCentralOneWeeklyCardItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneLatamItem(item) || isCentralOneWeeklyBasicCardItem(item)) return false;
+  return /tarjeta\s+semanal|weekly\s+card/.test(centralOneLatamText(item));
+}
+
+export function isCentralOneMonthlyCardItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneLatamItem(item)) return false;
+  return /tarjeta\s+mensual|monthly\s+card/.test(centralOneLatamText(item));
+}
+
+export function getCentralOneLatamAdminCatalog(items: CentralOneCatalogItem[]) {
+  return {
+    diamonds: items.filter((item) => isCentralOneLatamItem(item) && isCentralOneDiamondsItem(item)),
+    levelUpgrades: items.filter(isCentralOneLevelUpgradeItem),
+    evoBoxes: items.filter(isCentralOneEvoBoxItem),
+    evoFragments: items.filter(isCentralOneEvoFragmentItem),
+    weeklyBasicCards: items.filter(isCentralOneWeeklyBasicCardItem),
+    weeklyCards: items.filter(isCentralOneWeeklyCardItem),
+    monthlyCards: items.filter(isCentralOneMonthlyCardItem),
+  };
+}
+
 export function getCentralOneFreeFireDiamonds(items: CentralOneCatalogItem[]) {
   return items.filter(isCentralOneDiamondsItem);
 }
