@@ -107,7 +107,7 @@ function FreeFirePage() {
         group.id === "evo-max"
           ? Boolean(data.settings?.evo_max_enabled) && product.is_evo_max
           : !product.is_evo_max && (group.id === "extras"
-            ? !productGroups.slice(0, -1).some((candidate) => candidate.matches(productSearchValue(product, data.categories)))
+            ? data.categories.find((category) => category.id === product.category_id)?.slug === "evo-max" || !productGroups.slice(0, -1).some((candidate) => candidate.matches(productSearchValue(product, data.categories)))
             : group.matches(productSearchValue(product, data.categories))),
       )
       .map((product) => ({ id: product.id, name: product.name }));
@@ -158,10 +158,6 @@ function FreeFirePage() {
             </div>
           </div>
         </section>
-        {data.settings?.evo_max_enabled && (
-          <img src="/site-assets/evo-max-banner.jpg" alt="Ofertas Evo Max" className="mt-4 h-24 w-full rounded-2xl border border-primary/30 object-cover sm:h-32" />
-        )}
-
         <section className="mt-8" aria-labelledby="products-heading">
           <div className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Secciones de productos Free Fire">
             {visibleGroups.map((group) => {
