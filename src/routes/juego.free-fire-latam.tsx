@@ -42,6 +42,12 @@ const productGroups: ProductGroup[] = [
     matches: (value) => /tarjeta|card/.test(value),
   },
   {
+    id: "evo-max",
+    title: "Evo Max",
+    description: "Paquetes de Fragmentos EVO para maximizar tus armas.",
+    matches: (value) => /fragmentos?[- ]?evo|evo[- ]?fragment/.test(value),
+  },
+  {
     id: "pase-de-nivel",
     title: "Pase de nivel",
     description: "Pases y productos para avanzar en tus eventos y niveles.",
@@ -50,8 +56,8 @@ const productGroups: ProductGroup[] = [
   {
     id: "extras",
     title: "Extras",
-    description: "Fragmentos EVO, cajas EVO y el Pase Booyah.",
-    matches: (value) => /fragment|evo|caja|booyah|pase/.test(value),
+    description: "Cajas EVO y el Pase Booyah.",
+    matches: (value) => /caja|booyah|pase/.test(value) && !/fragmentos?[- ]?evo|evo[- ]?fragment/.test(value),
   },
 ];
 
