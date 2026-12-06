@@ -18,3 +18,5 @@
 - [x] Checkout revalida UID/región/nickname server-side antes de crear el pedido y conserva los RPC existentes.
 - [x] Existen límites por usuario, caché temporal, timeout, mensajes seguros y respeto de `Retry-After`.
 - [x] La integración fue probada con una API key real mediante `/info`: el proveedor devolvió UID `123456789`, región `br`, nickname `chfjdjs` y `basicInfo`.
+- [ ] El checkout compacto muestra primero el LD y su ficha, después los productos y el total; la consulta no se repite al guardar LDs y deja de mostrar carga después de 12 segundos.
+- [ ] La selección de transferencia, OXXO, Zelle o Binance abre un segundo paso con instrucciones, referencia y carga privada de ticket antes de enviar el comprobante a revisión.

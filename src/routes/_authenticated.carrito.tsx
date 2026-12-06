@@ -22,8 +22,9 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
 import { accountOptions, catalogOptions } from "@/lib/store-queries";
-import { changeCart, createOrder } from "@/lib/store.functions";
+import { changeCart, createOrder, reportPayment } from "@/lib/store.functions";
 import { quoteCheckout } from "@/lib/wallet/wallet.functions";
 import { saveFreeFireVerification } from "@/lib/freefire/freefire.functions";
 import { checkoutSchema, money, priceFor, seo } from "@/lib/commerce";
@@ -105,6 +106,15 @@ function displayValue(value: unknown) {
 
 function hasDetails(value: unknown) {
   return Object.keys(asRecord(value)).length > 0;
+}
+
+function withTimeout<T>(promise: Promise<T>, milliseconds: number) {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      window.setTimeout(() => reject(new Error("La consulta tardó demasiado. Inténtalo de nuevo.")), milliseconds);
+    }),
+  ]);
 }
 
 function firstDisplayValue(...values: unknown[]) {
@@ -286,6 +296,8 @@ function Cart() {
   const [checkingLd, setCheckingLd] = useState(false);
   const [usingOtherLd, setUsingOtherLd] = useState(false);
   const [method, setMethod] = useState("");
+  const [paymentStep, setPaymentStep] = useState(false);
+  const [paymentSubmitted, setPaymentSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [points, setPoints] = useState(0);
   const [key] = useState(() => crypto.randomUUID());
@@ -342,7 +354,7 @@ function Cart() {
       return;
     }
     let active = true;
-    void saveLd({ data: { uid: defaultIdentity.uid } })
+    void withTimeout(saveLd({ data: { uid: defaultIdentity.uid } }), 12000)
       .then((result) => {
         if (active && !usingOtherLd) {
           verifiedDefault.current = defaultIdentity.uid;
@@ -364,20 +376,11 @@ function Cart() {
       setCheckingLd(false);
       return;
     }
-    const known = savedLds.find((item) => item.uid === clean);
-    if (known && hasDetails(known.details)) {
-      setIdentity({
-        uid: known.uid,
-        nickname: known.nickname,
-        region: known.region,
-        details: known.details,
-      });
-    }
     let active = true;
     const timer = window.setTimeout(async () => {
       setCheckingLd(true);
       try {
-        const result = await saveLd({ data: { uid: clean } });
+        const result = await withTimeout(saveLd({ data: { uid: clean } }), 12000);
         if (active) {
           const verified = identityFromPlayer(result.player);
           setIdentity(verified);
@@ -411,7 +414,7 @@ function Cart() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [ld, qc, saveLd, savedLds, usingOtherLd]);
+  }, [ld, qc, saveLd, savedLdStorageKey, usingOtherLd]);
 
   async function qty(productId: string, quantity: number) {
     const previous = qc.getQueryData<CartCache>(["account"]);
@@ -441,6 +444,14 @@ function Cart() {
 
   async function checkout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (needsMethod && !paymentStep) {
+      if (!selectedMethod) {
+        toast.error("Selecciona un método de pago");
+        return;
+      }
+      setPaymentStep(true);
+      return;
+    }
     const parsed = checkoutSchema.safeParse({
       currency,
       ld,
@@ -470,14 +481,43 @@ function Cart() {
     }
     setBusy(true);
     try {
-      await create({ data: parsed.data });
+      if (needsMethod && selectedMethod) {
+        const formData = new FormData(event.currentTarget);
+        const file = formData.get("receipt");
+        const reference = String(formData.get("reference") ?? "").trim();
+        if (
+          !(file instanceof File) ||
+          file.size <= 0 ||
+          file.size > 5 * 1024 * 1024 ||
+          !["image/png", "image/jpeg", "image/webp", "application/pdf"].includes(file.type) ||
+          reference.length < 2 ||
+          reference.length > 200
+        ) {
+          toast.error("Agrega una referencia y un ticket válido de hasta 5 MB");
+          return;
+        }
+        if (!accountData.profile?.id) throw new Error("No se pudo identificar tu cuenta");
+        const createdOrder = await create({ data: parsed.data });
+        const orderId = String(createdOrder);
+        const extension = file.type === "application/pdf" ? "pdf" : file.type.split("/")[1];
+        const receiptPath = `${accountData.profile.id}/${orderId}/${crypto.randomUUID()}.${extension}`;
+        const uploaded = await supabase.storage.from("payment-receipts").upload(receiptPath, file, {
+          contentType: file.type,
+        });
+        if (uploaded.error) throw uploaded.error;
+        await reportPayment({ data: { id: orderId, reference, receipt: receiptPath } });
+        setPaymentSubmitted(true);
+        toast.success("Pedido creado y comprobante enviado para revisión");
+      } else {
+        await create({ data: parsed.data });
+        await nav({ to: "/compras" });
+        toast.success("Pedido creado");
+      }
       await Promise.all(
         ["account", "points", "points-quote", "wallet", "finance"].map((keyName) =>
           qc.invalidateQueries({ queryKey: [keyName] }),
         ),
       );
-      await nav({ to: "/compras" });
-      toast.success("Pedido creado");
     } catch (error) {
       toast.error(customerError(error, "No se pudo crear el pedido. Revisa tus datos e inténtalo de nuevo."));
     } finally {
@@ -488,19 +528,11 @@ function Cart() {
   return (
     <main className="store-page cart-page pb-28">
       <header className="cart-hero">
-        <div>
-          <p className="cart-eyebrow">CHECKOUT SEGURO</p>
-          <h1 className="page-title">Tu carrito, listo para comprar.</h1>
-          <p>
-            Confirma tus productos, elige el LD guardado y revisa la información real de tu jugador
-            antes de pagar.
-          </p>
-        </div>
         <div className="cart-hero__status">
           <ShieldCheck aria-hidden="true" />
           <span>
-            <strong>Compra protegida</strong>
-            <small>Tus datos se revisan antes de confirmar.</small>
+            <strong>Compra segura</strong>
+            <small>Validamos tu LD y tu comprobante antes de entregar.</small>
           </span>
         </div>
       </header>
@@ -517,7 +549,7 @@ function Cart() {
       ) : (
         <div className="cart-layout">
           <div className="cart-main-column">
-            <Step number="1" title="Tus productos">
+            <Step number="2" title="Tus productos">
               <div className="cart-items">
                 {accountData.cart.map((item, index) => (
                   <article key={item.id} className="cart-item">
@@ -579,7 +611,7 @@ function Cart() {
               </div>
             </Step>
 
-            <Step number="2" title="Datos de entrega">
+            <Step number="1" title="Datos de entrega">
               <div className="cart-delivery-switcher">
                 <div>
                   <strong>{usingOtherLd ? "Usar otro LD" : "LD predeterminado"}</strong>
@@ -780,16 +812,42 @@ function Cart() {
           </div>
 
           <form className="cart-summary-column" onSubmit={checkout}>
-            <Step number="4" title="Método de pago">
+            <Step number="4" title={paymentStep ? "Datos de pago" : "Método de pago"}>
               <p className="cart-summary-intro">
                 {walletUsed
                   ? "Selecciona cómo cubrir el saldo restante."
-                  : "Selecciona el método que usarás para completar tu pedido."}
+                  : paymentStep
+                    ? "Completa los datos y sube tu ticket para enviar el pedido a revisión."
+                    : "Elige un método para continuar con el pago."}
               </p>
               {!needsMethod ? (
                 <p className="cart-paid-message">
                   <CheckCircle2 aria-hidden="true" /> Tu saldo WALLET cubre el pedido completo.
                 </p>
+              ) : paymentSubmitted ? (
+                <div className="cart-paid-message">
+                  <CheckCircle2 aria-hidden="true" /> Pedido y comprobante enviados. Puedes revisar el estado en Mis compras.
+                </div>
+              ) : paymentStep && selectedMethod ? (
+                <div className="payment-details-form">
+                  <div className="payment-instructions">
+                    <strong>{selectedMethod.name}</strong>
+                    <p>{selectedMethod.receiving_details}</p>
+                    <p>{selectedMethod.instructions}</p>
+                  </div>
+                  <label className="field-label">
+                    Referencia del pago
+                    <Input name="reference" required minLength={2} maxLength={200} placeholder="Folio, nombre o referencia" />
+                  </label>
+                  <label className="field-label">
+                    Ticket o comprobante
+                    <Input name="receipt" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required />
+                    <span className="field-help">Imagen o PDF de hasta 5 MB.</span>
+                  </label>
+                  <Button type="button" variant="outline" onClick={() => setPaymentStep(false)} disabled={busy}>
+                    Cambiar método
+                  </Button>
+                </div>
               ) : (
                 <>
                   <div className="payment-methods">
@@ -803,7 +861,11 @@ function Cart() {
                           name="method"
                           value={paymentMethod.id}
                           checked={method === paymentMethod.id}
-                          onChange={() => setMethod(paymentMethod.id)}
+                          onChange={() => {
+                            setMethod(paymentMethod.id);
+                            setPaymentStep(false);
+                            setPaymentSubmitted(false);
+                          }}
                         />
                         <span>
                           <strong>
@@ -819,13 +881,6 @@ function Cart() {
                     <p className="text-sm text-muted-foreground">
                       Los métodos de pago todavía no están configurados.
                     </p>
-                  )}
-                  {selectedMethod && (
-                    <div className="payment-instructions">
-                      <strong>{selectedMethod.name}</strong>
-                      <p>{selectedMethod.receiving_details}</p>
-                      <p>{selectedMethod.instructions}</p>
-                    </div>
                   )}
                 </>
               )}
@@ -846,19 +901,29 @@ function Cart() {
                 tu pedido llegue a la cuenta correcta.
               </p>
               <Button
-                type="submit"
+                type={needsMethod && !paymentStep ? "button" : "submit"}
                 className="w-full"
                 size="lg"
                 disabled={
                   busy ||
                   (needsMethod && !selectedMethod) ||
+                  paymentSubmitted ||
                   total === null ||
                   isFetching ||
                   Boolean(quoteError) ||
                   !identity
                 }
+                onClick={() => {
+                  if (needsMethod && !paymentStep && selectedMethod) setPaymentStep(true);
+                }}
               >
-                {busy ? "Creando pedido…" : needsMethod ? "Crear pedido" : "Pagar con WALLET"}
+                {busy
+                  ? "Enviando…"
+                  : needsMethod && !paymentStep
+                    ? "Continuar al pago"
+                    : needsMethod
+                      ? "Crear pedido y enviar comprobante"
+                      : "Pagar con WALLET"}
               </Button>
             </section>
           </form>
