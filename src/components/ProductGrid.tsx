@@ -37,6 +37,7 @@ export function ProductGrid({
   sale = false,
   bestSeller = false,
   focusProductId,
+  evoMax = false,
 }: {
     category?: string;
     query?: string;
@@ -46,6 +47,7 @@ export function ProductGrid({
     sale?: boolean;
   bestSeller?: boolean;
   focusProductId?: string | undefined;
+  evoMax?: boolean;
 }) {
   const { data } = useSuspenseQuery(catalogOptions);
   const { user, currency } = useStore();
@@ -140,6 +142,7 @@ export function ProductGrid({
                 <span className="product-card__delivery">Entrega digital</span>
               </div>
               <h3>{p.name}</h3>
+              {evoMax && p.is_evo_max && <p className="mt-1 text-sm font-semibold text-primary">Nivel {p.evo_from_level} → {p.evo_to_level} · {p.evo_fragments_required} fragmentos requeridos</p>}
               <p className="product-card__description">
                 {p.description || "Producto digital con entrega rápida y validación segura."}
               </p>
@@ -213,7 +216,7 @@ export function ProductGrid({
                   </>
                 ) : (
                   <>
-                    <ShoppingCart aria-hidden="true" /> Añadir al carrito
+                    <ShoppingCart aria-hidden="true" /> {evoMax ? "Comprar" : "Añadir al carrito"}
                   </>
                 )}
               </Button>

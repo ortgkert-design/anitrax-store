@@ -1566,9 +1566,14 @@ export type Database = {
           category_id: string
           created_at: string
           description: string
+          evo_fragments_required: number | null
+          evo_from_level: number | null
+          evo_to_level: number | null
+          evo_weapon_name: string
           featured: boolean
           id: string
           image_url: string
+          is_evo_max: boolean
           name: string
           on_sale: boolean
           price_mxn: number
@@ -1581,9 +1586,14 @@ export type Database = {
           category_id: string
           created_at?: string
           description?: string
+          evo_fragments_required?: number | null
+          evo_from_level?: number | null
+          evo_to_level?: number | null
+          evo_weapon_name?: string
           featured?: boolean
           id?: string
           image_url?: string
+          is_evo_max?: boolean
           name: string
           on_sale?: boolean
           price_mxn: number
@@ -1595,9 +1605,14 @@ export type Database = {
           category_id?: string
           created_at?: string
           description?: string
+          evo_fragments_required?: number | null
+          evo_from_level?: number | null
+          evo_to_level?: number | null
+          evo_weapon_name?: string
           featured?: boolean
           id?: string
           image_url?: string
+          is_evo_max?: boolean
           name?: string
           on_sale?: boolean
           price_mxn?: number
@@ -1712,6 +1727,7 @@ export type Database = {
       }
       store_settings: {
         Row: {
+          evo_max_enabled: boolean
           id: boolean
           logo_url: string
           maintenance_enabled: boolean
@@ -1724,6 +1740,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          evo_max_enabled?: boolean
           id?: boolean
           logo_url?: string
           maintenance_enabled?: boolean
@@ -1735,6 +1752,7 @@ export type Database = {
           whatsapp?: string
         }
         Update: {
+          evo_max_enabled?: boolean
           id?: boolean
           logo_url?: string
           maintenance_enabled?: boolean

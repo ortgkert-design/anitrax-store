@@ -44,8 +44,8 @@ const productGroups: ProductGroup[] = [
   {
     id: "evo-max",
     title: "Evo Max",
-    description: "Paquetes de Fragmentos EVO para maximizar tus armas.",
-    matches: (value) => /fragmentos?[- ]?evo|evo[- ]?fragment/.test(value),
+    description: "Ofertas de armas EVO listas para comprar por nivel.",
+    matches: () => false,
   },
   {
     id: "pase-de-nivel",
@@ -57,7 +57,7 @@ const productGroups: ProductGroup[] = [
     id: "extras",
     title: "Extras",
     description: "Cajas EVO y el Pase Booyah.",
-    matches: (value) => /caja|booyah|pase/.test(value) && !/fragmentos?[- ]?evo|evo[- ]?fragment/.test(value),
+    matches: (value) => /caja|fragmentos?[- ]?evo|evo[- ]?fragment|booyah|pase/.test(value),
   },
 ];
 
@@ -88,7 +88,7 @@ function ProductGroupSection({ group }: { group: ProductGroupWithItems }) {
         </span>
       </div>
       {group.products.length ? (
-        <ProductGrid productIds={group.productIds} featuredStyle />
+        <ProductGrid productIds={group.productIds} featuredStyle evoMax={group.id === "evo-max"} />
       ) : (
         <div className="catalog-empty-state">
           <p>Los productos de esta sección aparecerán cuando se activen en administración.</p>
@@ -104,13 +104,16 @@ function FreeFirePage() {
     const products = data.products
       .filter((product) =>
         product.active !== false &&
-        group.matches(productSearchValue(product, data.categories)),
+        group.id === "evo-max"
+          ? Boolean(data.settings?.evo_max_enabled) && product.is_evo_max
+          : !product.is_evo_max && group.matches(productSearchValue(product, data.categories)),
       )
       .map((product) => ({ id: product.id, name: product.name }));
     return { ...group, products, productIds: products.map((product) => product.id) };
   });
-  const [selectedGroupId, setSelectedGroupId] = useState(productGroups[0]?.id ?? "diamantes");
-  const activeGroup = groups.find((group) => group.id === selectedGroupId) ?? groups[0];
+  const visibleGroups = groups.filter((group) => group.id !== "evo-max" || Boolean(data.settings?.evo_max_enabled));
+  const [selectedGroupId, setSelectedGroupId] = useState("diamantes");
+  const activeGroup = visibleGroups.find((group) => group.id === selectedGroupId) ?? visibleGroups[0];
 
   return (
     <>
@@ -153,10 +156,13 @@ function FreeFirePage() {
             </div>
           </div>
         </section>
+        {data.settings?.evo_max_enabled && (
+          <img src="/site-assets/evo-max-banner.jpg" alt="Ofertas Evo Max" className="mt-4 h-24 w-full rounded-2xl border border-primary/30 object-cover sm:h-32" />
+        )}
 
         <section className="mt-8" aria-labelledby="products-heading">
           <div className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Secciones de productos Free Fire">
-            {groups.map((group) => {
+            {visibleGroups.map((group) => {
               const selected = group.id === activeGroup?.id;
               return (
                 <button
