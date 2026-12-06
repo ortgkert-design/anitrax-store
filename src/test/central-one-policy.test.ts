@@ -5,6 +5,8 @@ import {
   getCentralOneAvailability,
   getCentralOneFreeFireDiamonds,
   getCentralOneFreeFireFragments,
+  getCentralOneFreeFireLevelPasses,
+  isCentralOneLevelPassItem,
   isCentralOneFreeFireItem,
   isCentralOneSellable,
   isCentralOneTerminalStatus,
@@ -42,11 +44,39 @@ const otherGame = {
   available_stock: 4,
 };
 
+const levelPass = {
+  product_id: "level-pass",
+  name: "Free Fire Pase de nivel",
+  product_family_id: "free-fire",
+  status: "active" as const,
+  in_stock: true,
+};
+
+const booyahPass = {
+  product_id: "booyah-pass",
+  name: "Free Fire Pase Booyah",
+  product_family_id: "free-fire",
+  status: "active" as const,
+  in_stock: true,
+};
+
+const genericFragments = {
+  product_id: "generic-fragments",
+  name: "Free Fire Fragmentos",
+  product_family_id: "free-fire",
+  status: "active" as const,
+  in_stock: true,
+};
+
 describe("Política segura de Central One", () => {
-  it("separa únicamente Diamantes y Fragmentos de Free Fire", () => {
+  it("separa las tres categorías autorizadas y excluye las demás", () => {
+    const weaponFragments = { ...fragments, product_id: "weapon-fragments", name: "Free Fire Fragmentos de arma EVO" };
+    const items = [diamonds, fragments, weaponFragments, levelPass, booyahPass, genericFragments, otherGame];
     expect(isCentralOneFreeFireItem(diamonds)).toBe(true);
-    expect(getCentralOneFreeFireDiamonds([diamonds, fragments, otherGame])).toEqual([diamonds]);
-    expect(getCentralOneFreeFireFragments([diamonds, fragments, otherGame])).toEqual([fragments]);
+    expect(getCentralOneFreeFireDiamonds(items)).toEqual([diamonds]);
+    expect(getCentralOneFreeFireFragments(items)).toEqual([weaponFragments]);
+    expect(getCentralOneFreeFireLevelPasses(items)).toEqual([levelPass]);
+    expect(isCentralOneLevelPassItem(booyahPass)).toBe(false);
     expect(isCentralOneFreeFireItem(otherGame)).toBe(false);
   });
 
@@ -60,6 +90,9 @@ describe("Política segura de Central One", () => {
     expect(getCentralOneAvailability(fragments).availableStock).toBeNull();
     expect(isCentralOneSellable({ ...diamonds, in_stock: false, available_stock: 0 })).toBe(false);
     expect(shouldExposeCentralOneStock(diamonds)).toBe(true);
+    expect(shouldExposeCentralOneStock(levelPass)).toBe(true);
+    expect(shouldExposeCentralOneStock(booyahPass)).toBe(false);
+    expect(shouldExposeCentralOneStock(genericFragments)).toBe(false);
     expect(shouldExposeCentralOneStock(otherGame)).toBe(false);
   });
 

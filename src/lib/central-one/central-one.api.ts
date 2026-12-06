@@ -74,8 +74,8 @@ export type CentralOnePlayerValidation = {
 
 export type CentralOneOrderItemInput = {
   catalog_item_id: string;
-  quantity: 1;
-  target_payload: { player_id: string };
+  quantity: number;
+  target_payload?: Record<string, unknown>;
   expected_unit_price?: number;
 };
 
@@ -86,7 +86,15 @@ export type CentralOneOrderRequest = {
 
 export type CentralOneOrderResponse = {
   id?: string;
-  order?: { id?: string; reference_code?: string; status?: string };
+  order?: {
+    id?: string;
+    reference_code?: string;
+    status?: string;
+    total_sale_amount?: string;
+    currency?: string;
+    created_at?: string;
+    updated_at?: string;
+  };
   status?: string;
   reference_code?: string;
   request_id?: string;
@@ -243,10 +251,18 @@ export function isCentralOneDiamondsItem(item: CentralOneCatalogItem) {
   return /diamante|diamond/.test(text);
 }
 
+/** Fragmentos de arma EVO; no incluye fragmentos genéricos no identificados como EVO/arma. */
 export function isCentralOneFragmentsItem(item: CentralOneCatalogItem) {
   if (!isCentralOneFreeFireItem(item)) return false;
   const text = `${item.name} ${item.display_name || ""}`.toLowerCase();
-  return /fragmento|fragment/.test(text);
+  return /fragmento|fragment/.test(text) && /evo|arma|weapon/.test(text);
+}
+
+/** Pase de nivel, no Pase Booyah ni otros pases no autorizados. */
+export function isCentralOneLevelPassItem(item: CentralOneCatalogItem) {
+  if (!isCentralOneFreeFireItem(item)) return false;
+  const text = `${item.name} ${item.display_name || ""}`.toLowerCase();
+  return /pase\s*(de\s*)?nivel|level\s*pass/.test(text);
 }
 
 export function getCentralOneFreeFireDiamonds(items: CentralOneCatalogItem[]) {
@@ -255,6 +271,10 @@ export function getCentralOneFreeFireDiamonds(items: CentralOneCatalogItem[]) {
 
 export function getCentralOneFreeFireFragments(items: CentralOneCatalogItem[]) {
   return items.filter(isCentralOneFragmentsItem);
+}
+
+export function getCentralOneFreeFireLevelPasses(items: CentralOneCatalogItem[]) {
+  return items.filter(isCentralOneLevelPassItem);
 }
 
 export function isCentralOneSellable(item: CentralOneCatalogItem) {
@@ -321,7 +341,11 @@ export function createCentralOneIdempotencyKey(orderId: string) {
   if (!/^[A-Za-z0-9_-]{1,240}$/.test(normalized)) {
     throw new Error("El identificador interno no puede formar una Idempotency-Key válida");
   }
-  return `anitrax-central-one-${normalized}`;
+  const key = `anitrax-central-one-${normalized}`;
+  if (key.length < 8 || key.length > 255) {
+    throw new Error("La Idempotency-Key de Central One debe tener entre 8 y 255 caracteres");
+  }
+  return key;
 }
 
 export function isCentralOneTerminalStatus(status: string) {
@@ -329,5 +353,9 @@ export function isCentralOneTerminalStatus(status: string) {
 }
 
 export function shouldExposeCentralOneStock(item: CentralOneCatalogItem) {
-  return isCentralOneDiamondsItem(item) || isCentralOneFragmentsItem(item);
+  return (
+    isCentralOneDiamondsItem(item) ||
+    isCentralOneFragmentsItem(item) ||
+    isCentralOneLevelPassItem(item)
+  );
 }
