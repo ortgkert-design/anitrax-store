@@ -499,13 +499,19 @@ function Cart() {
         if (!accountData.profile?.id) throw new Error("No se pudo identificar tu cuenta");
         const createdOrder = await create({ data: parsed.data });
         const orderId = String(createdOrder);
-        const extension = file.type === "application/pdf" ? "pdf" : file.type.split("/")[1];
-        const receiptPath = `${accountData.profile.id}/${orderId}/${crypto.randomUUID()}.${extension}`;
-        const uploaded = await supabase.storage.from("payment-receipts").upload(receiptPath, file, {
-          contentType: file.type,
-        });
-        if (uploaded.error) throw uploaded.error;
-        await reportPayment({ data: { id: orderId, reference, receipt: receiptPath } });
+        try {
+          const extension = file.type === "application/pdf" ? "pdf" : file.type.split("/")[1];
+          const receiptPath = `${accountData.profile.id}/${orderId}/${crypto.randomUUID()}.${extension}`;
+          const uploaded = await supabase.storage.from("payment-receipts").upload(receiptPath, file, {
+            contentType: file.type,
+          });
+          if (uploaded.error) throw uploaded.error;
+          await reportPayment({ data: { id: orderId, reference, receipt: receiptPath } });
+        } catch {
+          toast.error("El pedido quedó creado, pero el comprobante no se pudo enviar. Puedes finalizarlo en Mis compras.");
+          await nav({ to: "/compras" });
+          return;
+        }
         setPaymentSubmitted(true);
         toast.success("Pedido creado y comprobante enviado para revisión");
       } else {
