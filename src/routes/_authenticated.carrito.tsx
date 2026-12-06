@@ -58,6 +58,7 @@ type SavedLd = {
   created_at: string;
 };
 type LdIdentity = { uid: string; nickname: string; region: string; details?: unknown };
+type PlayerResult = { uid: string; nickname: string; region: string; info?: unknown; details?: unknown };
 type CartCache = {
   cart: Array<{ product_id: string; quantity: number; [key: string]: unknown }>;
   [key: string]: unknown;
@@ -83,6 +84,15 @@ function asRecord(value: unknown): DetailRecord {
     : {};
 }
 
+function identityFromPlayer(player: PlayerResult): LdIdentity {
+  return {
+    uid: player.uid,
+    nickname: player.nickname,
+    region: player.region,
+    details: player.details ?? player.info,
+  };
+}
+
 function displayValue(value: unknown) {
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
     return String(value);
@@ -100,6 +110,11 @@ function firstDisplayValue(...values: unknown[]) {
     if (formatted && formatted.trim()) return formatted;
   }
   return null;
+}
+
+function nonZeroDisplayValue(...values: unknown[]) {
+  const formatted = firstDisplayValue(...values);
+  return formatted && formatted !== "0" ? formatted : null;
 }
 
 function regionLabel(region: string) {
@@ -124,23 +139,27 @@ function PlayerIdentityCard({
   alternate?: boolean;
 }) {
   const root = asRecord(identity.details);
-  const basic = asRecord(root["basicInfo"]);
-  const clan = asRecord(root["clanBasicInfo"] ?? root["clanInfo"] ?? root["clan"]);
+  const payload = asRecord(root["data"]);
+  const source = Object.keys(asRecord(root["basicInfo"])).length > 0 ? root : payload;
+  const basic = asRecord(source["basicInfo"] ?? source["basic_info"]);
+  const clan = asRecord(source["clanBasicInfo"] ?? source["clanInfo"] ?? source["clan_basic_info"] ?? source["clan"]);
   const clanName = firstDisplayValue(clan["clanName"], clan["name"], clan["clan_name"]);
-  const level = firstDisplayValue(basic["level"], basic["levelId"]);
+  const level = nonZeroDisplayValue(basic["level"], basic["levelId"]);
   const likes = firstDisplayValue(basic["liked"], basic["likes"]);
-  const members = firstDisplayValue(clan["memberNum"], clan["members"], clan["member_count"]);
-  const capacity = firstDisplayValue(clan["capacity"], clan["maxMembers"], clan["max_members"]);
+  const members = nonZeroDisplayValue(clan["memberNum"], clan["members"], clan["member_count"]);
+  const capacity = nonZeroDisplayValue(clan["capacity"], clan["maxMembers"], clan["max_members"]);
   const stats: Array<[string, string, ReactNode]> = [];
   if (level) stats.push(["Nivel", level, <BadgeCheck aria-hidden="true" />]);
   if (likes) stats.push(["Me gusta", likes, <Heart aria-hidden="true" />]);
-  stats.push(["Clan", clanName ?? "Sin clan", <Swords aria-hidden="true" />]);
-  const profileDetails: Array<[string, string, ReactNode]> = [
-    ["Región de cuenta", regionLabel(identity.region), <Globe2 aria-hidden="true" />],
-    ["Clan", clanName ?? "Sin clan", <Swords aria-hidden="true" />],
-    ["Nivel", level ?? "No disponible", <BadgeCheck aria-hidden="true" />],
-    ["Me gusta", likes ?? "No disponible", <Heart aria-hidden="true" />],
-  ];
+  if (clanName) stats.push(["Clan", clanName, <Swords aria-hidden="true" />]);
+  const profileDetails: Array<[string, string, ReactNode]> = [[
+    "Región de cuenta",
+    regionLabel(identity.region),
+    <Globe2 aria-hidden="true" />,
+  ]];
+  if (clanName) profileDetails.push(["Clan", clanName, <Swords aria-hidden="true" />]);
+  if (level) profileDetails.push(["Nivel", level, <BadgeCheck aria-hidden="true" />]);
+  if (likes) profileDetails.push(["Me gusta", likes, <Heart aria-hidden="true" />]);
   if (members) {
     profileDetails.push(["Miembros del clan", capacity ? `${members} / ${capacity}` : members, <Users aria-hidden="true" />]);
   }
@@ -298,7 +317,7 @@ function Cart() {
       .then((result) => {
         if (active && !usingOtherLd) {
           verifiedDefault.current = defaultIdentity.uid;
-          setIdentity(result.player);
+          setIdentity(identityFromPlayer(result.player));
         }
         void qc.invalidateQueries({ queryKey: ["account"] });
       })
@@ -333,7 +352,7 @@ function Cart() {
       try {
         const result = await saveLd({ data: { uid: clean } });
         if (active) {
-          setIdentity(result.player);
+          setIdentity(identityFromPlayer(result.player));
           void qc.invalidateQueries({ queryKey: ["account"] });
         }
       } catch (error) {
