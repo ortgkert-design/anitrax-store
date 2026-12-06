@@ -18,36 +18,29 @@ function Profile() {
   const displayName = profile?.full_name?.trim() || profile?.username || 'Cliente ANITRAX';
   const username = profile?.username || '—';
   const uid = profile?.free_fire_id || '—';
+  const profileSettings = (data.settings ?? {}) as { profile_image_url?: string; profile_cover_url?: string };
+  const profileImage = profileSettings.profile_image_url || mascot.url;
+  const profileCover = profileSettings.profile_cover_url || mascot.url;
   const referral = (data.referral && typeof data.referral === 'object' && !Array.isArray(data.referral) ? data.referral : {}) as { code?: string | null; uses?: number; points_generated?: number };
   const savedAccounts = data.savedLds?.length ?? 0;
 
-  return <main className="store-page max-w-4xl pb-10">
-    <div className="mb-6 flex items-end justify-between gap-4">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">Cuenta ANITRAX</p>
-        <h1 className="mt-1 font-heading text-3xl font-bold tracking-tight sm:text-4xl">Mi perfil</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Administra tus datos, compras y beneficios desde un solo lugar.</p>
-      </div>
-      <span className="hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary sm:inline-flex"><BadgeCheck className="h-4 w-4" /> Cuenta activa</span>
-    </div>
-
+  return <main className="store-page max-w-4xl pb-8">
     <section className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card shadow-[0_20px_60px_-32px_color-mix(in_oklab,var(--primary)_65%,transparent)]" aria-label="Perfil de usuario">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent_42%)]" />
-      <div className="relative h-36 overflow-hidden border-b border-border bg-background sm:h-44" aria-label="Portada animada">
-        <img src={mascot.url} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-[1px]" />
+      <div className="relative h-28 overflow-hidden border-b border-border bg-background sm:h-32" aria-label="Portada animada">
+        <img src={profileCover} alt="" className="absolute inset-0 h-full w-full scale-105 object-cover opacity-45 blur-[1px]" />
         <div className="absolute inset-0 bg-[linear-gradient(115deg,color-mix(in_oklab,var(--background)_88%,transparent),color-mix(in_oklab,var(--primary)_22%,transparent),color-mix(in_oklab,var(--background)_72%,transparent))]" />
         <div className="absolute -right-12 -top-20 h-64 w-64 animate-pulse rounded-full bg-primary/20 blur-3xl" />
         <div className="absolute -bottom-32 left-1/3 h-64 w-64 animate-[spin_20s_linear_infinite] rounded-full border border-primary/25" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
       </div>
-      <div className="relative grid gap-6 p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-7">
+      <div className="relative grid gap-4 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-5">
         <div className="relative mx-auto sm:mx-0">
-          <img src={mascot.url} alt="Foto de perfil" className="h-24 w-24 rounded-3xl border-4 border-card object-cover shadow-xl shadow-primary/15" />
+          <img src={profileImage} alt="Foto de perfil" className="h-20 w-20 rounded-3xl border-4 border-card object-cover shadow-xl shadow-primary/15" />
           <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-4 border-card bg-primary text-primary-foreground"><BadgeCheck className="h-3.5 w-3.5" /></span>
         </div>
         <div className="min-w-0 text-center sm:text-left">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Bienvenido de nuevo</p>
-          <h2 className="mt-1 break-words font-heading text-2xl font-bold sm:text-3xl">{displayName}</h2>
+          <h2 className="break-words font-heading text-2xl font-bold sm:text-3xl">{displayName}</h2>
           <p className="mt-1 break-all text-sm text-muted-foreground">{profile?.email || 'Correo no disponible'}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 py-1.5 font-mono text-xs text-primary"><KeyRound className="h-3.5 w-3.5" />{profile?.customer_code || 'ANX'}</span>
@@ -62,15 +55,15 @@ function Profile() {
       </div>
     </section>
 
-    <section className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen de la cuenta">
+    <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen de la cuenta">
       <Data label="Usuario" value={username} icon={<UserRound className="h-4 w-4" />} />
       <Data label="LD / UID" value={uid} mono />
       <Data label="Cuentas guardadas" value={String(savedAccounts)} icon={<Users className="h-4 w-4" />} />
       <Data label="Puntos por referidos" value={String(referral.points_generated ?? 0)} icon={<BadgeCheck className="h-4 w-4" />} />
     </section>
 
-    <section className="mt-6" aria-label="Accesos de la cuenta">
-      <div className="mb-3 flex items-center justify-between"><h2 className="font-heading text-xl font-bold">Accesos rápidos</h2><span className="text-xs text-muted-foreground">Todo lo que necesitas</span></div>
+    <section className="mt-4" aria-label="Accesos de la cuenta">
+      <div className="mb-3 flex items-center justify-between"><h2 className="font-heading text-xl font-bold">Accesos rápidos</h2></div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <QuickLink to="/compras" icon={<ShoppingBag />} title="Mis compras" text="Pedidos y estados" />
         <QuickLink to="/points" icon={<Users />} title="POINTS y referidos" text={`${referral.points_generated ?? 0} puntos generados`} />
