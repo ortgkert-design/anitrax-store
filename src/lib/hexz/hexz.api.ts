@@ -153,7 +153,7 @@ async function hexzRequest<T>(method: "GET" | "POST", path: string, body?: unkno
 export async function getHexzCatalog() {
   return hexzRequest<{ items: HexzCatalogItem[] }>(
     "GET",
-    `${HEXZ_API_PREFIX}/catalog?family=free-fire&section=pass`,
+    `${HEXZ_API_PREFIX}/catalog?family=free-fire`,
   );
 }
 
