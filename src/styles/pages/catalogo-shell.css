@@ -631,6 +631,54 @@
   min-height: 0;
   font-size: 1.05rem;
 }
+.evo-max-packages {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+.evo-max-package {
+  display: grid;
+  gap: 0.2rem;
+  min-height: 5.4rem;
+  padding: 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--border) 76%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--background) 82%, var(--card));
+  color: var(--foreground);
+  text-align: left;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.evo-max-package:hover,
+.evo-max-package--selected {
+  border-color: color-mix(in oklab, var(--primary) 78%, var(--border));
+  background: color-mix(in oklab, var(--primary) 12%, var(--card));
+  transform: translateY(-1px);
+}
+.evo-max-package__levels {
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.evo-max-package__levels b {
+  color: var(--primary);
+  padding: 0 0.15rem;
+}
+.evo-max-package__fragments {
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+}
+.evo-max-package strong {
+  color: var(--primary);
+  font-size: 0.82rem;
+}
+.evo-max-selection {
+  margin-top: 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+}
+.evo-max-selection strong {
+  color: var(--foreground);
+}
 .product-card__details {
   margin-top: 0.45rem;
   border-top: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
