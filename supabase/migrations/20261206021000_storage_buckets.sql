@@ -5,8 +5,8 @@ values (
   'store-images',
   'store-images',
   true,
-  5242880,
-  array['image/png', 'image/jpeg', 'image/webp']
+  52428800,
+  array['image/png', 'image/jpeg', 'image/webp', 'video/mp4', 'video/webm', 'video/ogg', 'video/quicktime']
 )
 on conflict (id) do update set
   name = excluded.name,
