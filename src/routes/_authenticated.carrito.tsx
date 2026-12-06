@@ -316,6 +316,7 @@ function Cart() {
   const [busy, setBusy] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
   const verifiedDefault = useRef("");
+  const defaultIdentityCache = useRef<LdIdentity | undefined>(defaultIdentity);
 
   const cartKey = accountData.cart.map((item) => `${item.product_id}:${item.quantity}`).join(",");
   const {
@@ -357,9 +358,19 @@ function Cart() {
   ) as Region;
 
   useEffect(() => {
+    if (defaultIdentity && defaultIdentity.nickname !== "Cuenta vinculada") {
+      defaultIdentityCache.current = defaultIdentity;
+    }
+  }, [defaultIdentity]);
+
+  useEffect(() => {
     if (!usingOtherLd && defaultIdentity?.uid) {
       setLd(defaultIdentity.uid);
-      setIdentity(defaultIdentity);
+      setIdentity(
+        defaultIdentityCache.current?.uid === defaultIdentity.uid
+          ? defaultIdentityCache.current
+          : defaultIdentity,
+      );
     }
   }, [defaultIdentity, usingOtherLd]);
 
@@ -377,7 +388,9 @@ function Cart() {
       .then((result) => {
         if (active && !usingOtherLd) {
           verifiedDefault.current = defaultIdentity.uid;
-          setIdentity(identityFromPlayer(result.player));
+          const verifiedIdentity = identityFromPlayer(result.player);
+          defaultIdentityCache.current = verifiedIdentity;
+          setIdentity(verifiedIdentity);
         }
         void qc.invalidateQueries({ queryKey: ["account"] });
       })
@@ -652,9 +665,13 @@ function Cart() {
                   size="sm"
                   onClick={() => {
                     if (usingOtherLd) {
+                      const linkedIdentity =
+                        defaultIdentityCache.current?.uid === defaultIdentity?.uid
+                          ? defaultIdentityCache.current
+                          : defaultIdentity;
                       setUsingOtherLd(false);
-                      setLd(defaultIdentity?.uid ?? "");
-                      setIdentity(defaultIdentity);
+                      setLd(linkedIdentity?.uid ?? "");
+                      setIdentity(linkedIdentity);
                     } else {
                       setUsingOtherLd(true);
                       setLd("");
