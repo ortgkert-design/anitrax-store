@@ -14,7 +14,7 @@ check (
   or (
     evo_weapon_name <> ''
     and evo_from_level between 1 and 6
-    and evo_to_level between 2 and 7
+    and evo_to_level between 2 and 8
     and evo_to_level > evo_from_level
     and evo_fragments_required is not null
     and evo_fragments_required > 0
