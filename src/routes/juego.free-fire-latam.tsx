@@ -139,9 +139,6 @@ function FreeFirePage() {
               <h1 className="font-display text-4xl font-extrabold uppercase italic leading-none tracking-tight text-foreground sm:text-6xl">
                 Free Fire <span className="text-primary">LATAM</span>
               </h1>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Elige tu recarga, comparte tu LD y recibe tus productos digitales sin salir de ANITRAX STORE.
-              </p>
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-foreground/80">
                 <span className="rounded-full border border-border/70 bg-background/60 px-3 py-1.5">MXN</span>
                 <span className="rounded-full border border-border/70 bg-background/60 px-3 py-1.5">Pago revisado</span>
@@ -152,13 +149,6 @@ function FreeFirePage() {
         </section>
 
         <section className="mt-8" aria-labelledby="products-heading">
-          <div className="mb-5">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Catálogo Free Fire</p>
-            <h2 id="products-heading" className="mt-1 font-display text-2xl font-bold tracking-wide text-foreground sm:text-3xl">
-              Elige tu producto
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">Productos reales del catálogo, con precio, imagen y disponibilidad actualizados.</p>
-          </div>
           <div className="mb-5 flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Secciones de productos Free Fire">
             {groups.map((group) => {
               const selected = group.id === activeGroup?.id;

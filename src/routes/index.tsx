@@ -107,7 +107,7 @@ type HomeBanner = {
 
 const fallbackBanners: HomeBanner[] = [
   { id: "fallback-1", eyebrow: "ANITRAX STORE", title: "TU JUEGO. TU ESTILO. TU PODER.", description: "Recargas digitales y productos para jugar sin complicaciones.", image_url: "/site-assets/8280199b9db5e213.jpg", cta_label: "Ver catálogo", product_id: null, link_url: "/catalogo", active: true, sort_order: 1 },
-  { id: "fallback-2", eyebrow: "FREE FIRE LATAM", title: "Diamantes y eventos para tu cuenta", description: "Elige tu producto, comparte tu LD y compra de forma segura.", image_url: "/site-assets/fac9cc14d89be3ce.jpg", cta_label: "Ver Free Fire", product_id: null, link_url: "/juego/free-fire-latam", active: true, sort_order: 2 },
+  { id: "fallback-2", eyebrow: "FREE FIRE LATAM", title: "Diamantes y eventos para tu cuenta", description: "", image_url: "/site-assets/fac9cc14d89be3ce.jpg", cta_label: "Ver Free Fire", product_id: null, link_url: "/juego/free-fire-latam", active: true, sort_order: 2 },
   { id: "fallback-3", eyebrow: "ENTREGA DIGITAL", title: "Compra rápido. Disfruta más.", description: "Explora nuestras categorías y encuentra tu próximo producto.", image_url: "/site-assets/675df43f865ee844.png", cta_label: "Explorar", product_id: null, link_url: "/catalogo", active: true, sort_order: 3 },
 ];
 
