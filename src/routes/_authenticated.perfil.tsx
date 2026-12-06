@@ -25,29 +25,29 @@ function Profile() {
   const savedAccounts = data.savedLds?.length ?? 0;
 
   return <main className="store-page max-w-5xl pb-8">
-    <section className="relative h-[calc(100svh-6.5rem)] min-h-[540px] max-h-[760px] overflow-hidden rounded-[1.75rem] border border-border bg-black shadow-[0_24px_70px_-38px_color-mix(in_oklab,var(--primary)_70%,transparent)]" aria-label="Perfil de usuario">
+    <section className="relative -mx-4 h-[clamp(230px,42vw,420px)] overflow-hidden border-y border-border bg-black shadow-[0_24px_70px_-38px_color-mix(in_oklab,var(--primary)_55%,transparent)] sm:-mx-6" aria-label="Perfil de usuario">
       <img src={profileCover} alt="Portada del perfil" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.04)_0%,rgba(0,0,0,.12)_42%,rgba(0,0,0,.82)_100%)]" />
       <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
       <div className="absolute left-5 top-5 text-xs font-bold uppercase tracking-[.22em] text-white/85 sm:left-8 sm:top-7">ANITRAX STORE</div>
-      <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white sm:p-8">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white sm:p-8 lg:px-10">
         <div className="flex items-end gap-4">
-          <div className="relative shrink-0"><img src={profileImage} alt="Foto de perfil" className="h-20 w-20 rounded-2xl border-4 border-white/90 object-cover shadow-2xl sm:h-24 sm:w-24" /><span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-black bg-primary text-primary-foreground"><BadgeCheck className="h-3.5 w-3.5" /></span></div>
+          <div className="relative shrink-0"><img src={profileImage} alt="Foto de perfil" className="h-16 w-16 rounded-full border-4 border-white/90 object-cover shadow-2xl sm:h-20 sm:w-20" /><span className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border-2 border-black bg-primary text-primary-foreground"><BadgeCheck className="h-3.5 w-3.5" /></span></div>
           <div className="min-w-0 pb-1"><h2 className="truncate font-heading text-2xl font-bold drop-shadow-lg sm:text-4xl">{displayName}</h2><p className="truncate text-sm text-white/75">@{username}</p></div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 font-mono backdrop-blur-md"><KeyRound className="h-3.5 w-3.5" />{profile?.customer_code || 'ANX'}</span>{profile?.free_fire_region && <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 backdrop-blur-md"><MapPin className="h-3.5 w-3.5" />{profile.free_fire_region}</span>}<span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 backdrop-blur-md">{referral.uses ?? 0} referidos</span></div>
-        <nav className="mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4" aria-label="Navegación del perfil"><Link to="/compras" className="flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-black transition hover:bg-white/85"><ShoppingBag className="h-4 w-4" />Compras</Link><Link to="/points" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-xs font-bold text-primary-foreground transition hover:brightness-110"><Users className="h-4 w-4" />POINTS</Link><Link to="/wallet" className="flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-black/35 px-3 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-black/55"><WalletCards className="h-4 w-4" />Wallet</Link></nav>
+        <nav className="mt-4 flex max-w-xl gap-2 border-t border-white/20 pt-3" aria-label="Navegación del perfil"><Link to="/compras" className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-bold text-black transition hover:bg-white/85"><ShoppingBag className="h-4 w-4" />Compras</Link><Link to="/points" className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition hover:brightness-110"><Users className="h-4 w-4" />POINTS</Link><Link to="/wallet" className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/30 bg-black/35 px-3 py-2 text-xs font-bold text-white backdrop-blur-md transition hover:bg-black/55"><WalletCards className="h-4 w-4" />Wallet</Link></nav>
       </div>
     </section>
 
-    <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumen de la cuenta">
+    <section className="mt-5 grid grid-cols-2 border-y border-border py-3 sm:grid-cols-4" aria-label="Resumen de la cuenta">
       <Data label="Usuario" value={username} icon={<UserRound className="h-4 w-4" />} />
       <Data label="LD / UID" value={uid} mono />
       <Data label="Cuentas guardadas" value={String(savedAccounts)} icon={<Users className="h-4 w-4" />} />
       <Data label="Puntos por referidos" value={String(referral.points_generated ?? 0)} icon={<BadgeCheck className="h-4 w-4" />} />
     </section>
 
-    {referral.code && <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-primary/25 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+    {referral.code && <section className="mt-5 flex flex-col gap-3 border-b border-border py-4 sm:flex-row sm:items-center sm:justify-between">
       <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Tu código de invitación</p><p className="mt-1 font-mono text-xl font-bold tracking-wide">{referral.code}</p><p className="mt-1 text-sm text-muted-foreground">Comparte tu código y consulta tus recompensas en POINTS.</p></div>
       <Button asChild variant="outline" className="shrink-0"><Link to="/points">Ver referidos <ArrowUpRight className="h-4 w-4" /></Link></Button>
     </section>}
@@ -59,5 +59,5 @@ function QuickLink({ to, icon, title, text }: { to: '/compras' | '/points' | '/w
 }
 
 function Data({ label, value, icon, mono = false }: { label: string; value: string; icon?: React.ReactNode; mono?: boolean }) {
-  return <article className="min-w-0 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/35"><p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">{icon}{label}</p><p className={`mt-2 truncate text-lg font-bold ${mono ? 'font-mono text-base' : 'font-heading'}`}>{value}</p></article>;
+  return <article className="min-w-0 border-r border-border px-3 first:pl-0 last:border-r-0 sm:px-4"><p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{icon}{label}</p><p className={`mt-1 truncate text-base font-bold ${mono ? 'font-mono text-sm' : 'font-heading'}`}>{value}</p></article>;
 }
