@@ -766,12 +766,11 @@ function Cart() {
                         <input
                           type="checkbox"
                           checked={useWallet}
-                          disabled={wallet.promotional_balance <= 0 && wallet.recharged_balance <= 0}
                           onChange={(event) => {
                             const enabled = event.target.checked;
                             setUseWallet(enabled);
-                            setUsePromo(enabled);
-                            setUseReal(enabled);
+                            setUsePromo(enabled && wallet.promotional_balance > 0);
+                            setUseReal(enabled && wallet.recharged_balance > 0);
                           }}
                         />
                         <span>
