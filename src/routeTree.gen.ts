@@ -14,21 +14,18 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as MantenimientoRouteImport } from './routes/mantenimiento'
-import { Route as PoliticaPayRouteImport } from './routes/politica-pay'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ReembolsosRouteImport } from './routes/reembolsos'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SoporteRouteImport } from './routes/soporte'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
-import { Route as AuthenticatedAdminPayRouteImport } from './routes/_authenticated.admin-pay'
 import { Route as AuthenticatedAdminPointsRouteImport } from './routes/_authenticated.admin-points'
 import { Route as AuthenticatedAdminWalletRouteImport } from './routes/_authenticated.admin-wallet'
 import { Route as AuthenticatedCarritoRouteImport } from './routes/_authenticated.carrito'
 import { Route as AuthenticatedComprasRouteImport } from './routes/_authenticated.compras'
 import { Route as AuthenticatedFinanceRouteImport } from './routes/_authenticated.finance'
 import { Route as AuthenticatedFreeFireRouteImport } from './routes/_authenticated.free-fire'
-import { Route as AuthenticatedPayRouteImport } from './routes/_authenticated.pay'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated.perfil'
 import { Route as AuthenticatedPointsRouteImport } from './routes/_authenticated.points'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated.wallet'
@@ -58,11 +55,6 @@ const CatalogoRoute = CatalogoRouteImport.update({
 const MantenimientoRoute = MantenimientoRouteImport.update({
   id: '/mantenimiento',
   path: '/mantenimiento',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PoliticaPayRoute = PoliticaPayRouteImport.update({
-  id: '/politica-pay',
-  path: '/politica-pay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadRoute = PrivacidadRouteImport.update({
@@ -95,11 +87,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAdminPayRoute = AuthenticatedAdminPayRouteImport.update({
-  id: '/admin-pay',
-  path: '/admin-pay',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAdminPointsRoute =
   AuthenticatedAdminPointsRouteImport.update({
     id: '/admin-points',
@@ -130,11 +117,6 @@ const AuthenticatedFinanceRoute = AuthenticatedFinanceRouteImport.update({
 const AuthenticatedFreeFireRoute = AuthenticatedFreeFireRouteImport.update({
   id: '/free-fire',
   path: '/free-fire',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPayRoute = AuthenticatedPayRouteImport.update({
-  id: '/pay',
-  path: '/pay',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
@@ -173,21 +155,18 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/mantenimiento': typeof MantenimientoRoute
-  '/politica-pay': typeof PoliticaPayRoute
   '/privacidad': typeof PrivacidadRoute
   '/reembolsos': typeof ReembolsosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
   '/terminos': typeof TerminosRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/admin-pay': typeof AuthenticatedAdminPayRoute
   '/admin-points': typeof AuthenticatedAdminPointsRoute
   '/admin-wallet': typeof AuthenticatedAdminWalletRoute
   '/carrito': typeof AuthenticatedCarritoRoute
   '/compras': typeof AuthenticatedComprasRoute
   '/finance': typeof AuthenticatedFinanceRoute
   '/free-fire': typeof AuthenticatedFreeFireRoute
-  '/pay': typeof AuthenticatedPayRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -200,21 +179,18 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/mantenimiento': typeof MantenimientoRoute
-  '/politica-pay': typeof PoliticaPayRoute
   '/privacidad': typeof PrivacidadRoute
   '/reembolsos': typeof ReembolsosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
   '/terminos': typeof TerminosRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/admin-pay': typeof AuthenticatedAdminPayRoute
   '/admin-points': typeof AuthenticatedAdminPointsRoute
   '/admin-wallet': typeof AuthenticatedAdminWalletRoute
   '/carrito': typeof AuthenticatedCarritoRoute
   '/compras': typeof AuthenticatedComprasRoute
   '/finance': typeof AuthenticatedFinanceRoute
   '/free-fire': typeof AuthenticatedFreeFireRoute
-  '/pay': typeof AuthenticatedPayRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/points': typeof AuthenticatedPointsRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -229,21 +205,18 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/mantenimiento': typeof MantenimientoRoute
-  '/politica-pay': typeof PoliticaPayRoute
   '/privacidad': typeof PrivacidadRoute
   '/reembolsos': typeof ReembolsosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/soporte': typeof SoporteRoute
   '/terminos': typeof TerminosRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
-  '/_authenticated/admin-pay': typeof AuthenticatedAdminPayRoute
   '/_authenticated/admin-points': typeof AuthenticatedAdminPointsRoute
   '/_authenticated/admin-wallet': typeof AuthenticatedAdminWalletRoute
   '/_authenticated/carrito': typeof AuthenticatedCarritoRoute
   '/_authenticated/compras': typeof AuthenticatedComprasRoute
   '/_authenticated/finance': typeof AuthenticatedFinanceRoute
   '/_authenticated/free-fire': typeof AuthenticatedFreeFireRoute
-  '/_authenticated/pay': typeof AuthenticatedPayRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/points': typeof AuthenticatedPointsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
@@ -258,21 +231,18 @@ export interface FileRouteTypes {
     | '/auth'
     | '/catalogo'
     | '/mantenimiento'
-    | '/politica-pay'
     | '/privacidad'
     | '/reembolsos'
     | '/reset-password'
     | '/soporte'
     | '/terminos'
     | '/admin'
-    | '/admin-pay'
     | '/admin-points'
     | '/admin-wallet'
     | '/carrito'
     | '/compras'
     | '/finance'
     | '/free-fire'
-    | '/pay'
     | '/perfil'
     | '/points'
     | '/wallet'
@@ -285,21 +255,18 @@ export interface FileRouteTypes {
     | '/auth'
     | '/catalogo'
     | '/mantenimiento'
-    | '/politica-pay'
     | '/privacidad'
     | '/reembolsos'
     | '/reset-password'
     | '/soporte'
     | '/terminos'
     | '/admin'
-    | '/admin-pay'
     | '/admin-points'
     | '/admin-wallet'
     | '/carrito'
     | '/compras'
     | '/finance'
     | '/free-fire'
-    | '/pay'
     | '/perfil'
     | '/points'
     | '/wallet'
@@ -313,21 +280,18 @@ export interface FileRouteTypes {
     | '/auth'
     | '/catalogo'
     | '/mantenimiento'
-    | '/politica-pay'
     | '/privacidad'
     | '/reembolsos'
     | '/reset-password'
     | '/soporte'
     | '/terminos'
     | '/_authenticated/admin'
-    | '/_authenticated/admin-pay'
     | '/_authenticated/admin-points'
     | '/_authenticated/admin-wallet'
     | '/_authenticated/carrito'
     | '/_authenticated/compras'
     | '/_authenticated/finance'
     | '/_authenticated/free-fire'
-    | '/_authenticated/pay'
     | '/_authenticated/perfil'
     | '/_authenticated/points'
     | '/_authenticated/wallet'
@@ -342,7 +306,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CatalogoRoute: typeof CatalogoRoute
   MantenimientoRoute: typeof MantenimientoRoute
-  PoliticaPayRoute: typeof PoliticaPayRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ReembolsosRoute: typeof ReembolsosRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -390,13 +353,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MantenimientoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/politica-pay': {
-      id: '/politica-pay'
-      path: '/politica-pay'
-      fullPath: '/politica-pay'
-      preLoaderRoute: typeof PoliticaPayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/privacidad': {
       id: '/privacidad'
       path: '/privacidad'
@@ -439,13 +395,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin-pay': {
-      id: '/_authenticated/admin-pay'
-      path: '/admin-pay'
-      fullPath: '/admin-pay'
-      preLoaderRoute: typeof AuthenticatedAdminPayRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/admin-points': {
       id: '/_authenticated/admin-points'
       path: '/admin-points'
@@ -486,13 +435,6 @@ declare module '@tanstack/react-router' {
       path: '/free-fire'
       fullPath: '/free-fire'
       preLoaderRoute: typeof AuthenticatedFreeFireRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/pay': {
-      id: '/_authenticated/pay'
-      path: '/pay'
-      fullPath: '/pay'
-      preLoaderRoute: typeof AuthenticatedPayRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/perfil': {
@@ -542,14 +484,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
-  AuthenticatedAdminPayRoute: typeof AuthenticatedAdminPayRoute
   AuthenticatedAdminPointsRoute: typeof AuthenticatedAdminPointsRoute
   AuthenticatedAdminWalletRoute: typeof AuthenticatedAdminWalletRoute
   AuthenticatedCarritoRoute: typeof AuthenticatedCarritoRoute
   AuthenticatedComprasRoute: typeof AuthenticatedComprasRoute
   AuthenticatedFinanceRoute: typeof AuthenticatedFinanceRoute
   AuthenticatedFreeFireRoute: typeof AuthenticatedFreeFireRoute
-  AuthenticatedPayRoute: typeof AuthenticatedPayRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedPointsRoute: typeof AuthenticatedPointsRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
@@ -557,14 +497,12 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
-  AuthenticatedAdminPayRoute: AuthenticatedAdminPayRoute,
   AuthenticatedAdminPointsRoute: AuthenticatedAdminPointsRoute,
   AuthenticatedAdminWalletRoute: AuthenticatedAdminWalletRoute,
   AuthenticatedCarritoRoute: AuthenticatedCarritoRoute,
   AuthenticatedComprasRoute: AuthenticatedComprasRoute,
   AuthenticatedFinanceRoute: AuthenticatedFinanceRoute,
   AuthenticatedFreeFireRoute: AuthenticatedFreeFireRoute,
-  AuthenticatedPayRoute: AuthenticatedPayRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedPointsRoute: AuthenticatedPointsRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
@@ -579,7 +517,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CatalogoRoute: CatalogoRoute,
   MantenimientoRoute: MantenimientoRoute,
-  PoliticaPayRoute: PoliticaPayRoute,
   PrivacidadRoute: PrivacidadRoute,
   ReembolsosRoute: ReembolsosRoute,
   ResetPasswordRoute: ResetPasswordRoute,
