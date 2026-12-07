@@ -127,7 +127,7 @@ export function ProductGrid({
                   <Sparkles aria-hidden="true" /> Destacado
                 </span>
               )}
-              {p.on_sale && (
+              {p.on_sale && !p.is_evo_max && (
                 <span className="product-card__sale">
                   <Sparkles aria-hidden="true" /> Oferta
                 </span>
@@ -166,7 +166,7 @@ export function ProductGrid({
               <div className="product-card__footer">
                 <div className="product-card__price">
                   <strong>{money(price, currency)}</strong>
-                  {p.on_sale && <span>Precio especial</span>}
+                  {p.on_sale && !p.is_evo_max && <span>Precio especial</span>}
                 </div>
                 <p
                   className={`product-card__availability ${isAvailable ? "product-card__availability--available" : "product-card__availability--empty"}`}

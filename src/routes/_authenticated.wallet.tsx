@@ -1,9 +1,9 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Wallet, Gift, ArrowUpRight, ShieldCheck, History, ClipboardList, PlusCircle, Ban } from 'lucide-react';
+import { Wallet, Gift, ShieldCheck, History, ClipboardList, PlusCircle, Ban } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -39,7 +39,6 @@ function WalletPage() {
           <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0" />Saldo para tus compras en la tienda</p>
         </div>
       </div>
-      <Button asChild variant="outline"><Link to="/finance">Finance<ArrowUpRight /></Link></Button>
     </header>
 
     {!d.enabled && <p role="status" className="my-5 border-l-2 border-primary pl-4 text-sm">ANITRAX WALLET todavía no está disponible.</p>}
