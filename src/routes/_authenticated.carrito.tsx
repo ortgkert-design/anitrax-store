@@ -334,8 +334,12 @@ function Cart() {
     refetchOnWindowFocus: true,
   });
   const wallet = quoteData?.wallet;
-  const walletUsed = Boolean(wallet?.active && wallet.recharged + wallet.promotional > 0);
-  const walletCoversOrder = Boolean(wallet?.active && wallet?.due === 0 && walletUsed);
+  const walletCoversOrder = Boolean(
+    wallet?.active &&
+      quoteData &&
+      quoteData.total > 0 &&
+      wallet.due <= 0,
+  );
   const nativeWallet = wallet?.native;
   const prices = accountData.cart.map((item) =>
     item.products ? priceFor(item.products, currency, catalog.settings?.mxn_per_usd ?? null) : null,
