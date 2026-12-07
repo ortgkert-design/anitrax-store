@@ -42,7 +42,7 @@ export const getPayOverview = createServerFn({ method: 'POST' }).middleware([req
     db.from('finance_pay_accounts').select('*').eq('customer_id', customer.data.id).eq('currency', 'MXN').maybeSingle(),
     db.from('finance_pay_plans').select('*').eq('customer_id', customer.data.id).order('created_at', { ascending: false }),
     db.from('finance_pay_installments').select('*').eq('customer_id', customer.data.id).order('due_at', { ascending: true, nullsFirst: false }).order('installment_number'),
-    db.from('finance_requests').select('*').eq('customer_id', customer.data.id).eq('module', 'pay').order('created_at', { ascending: false }),
+    db.from('finance_requests').select('*, finance_modules!inner(code)').eq('customer_id', customer.data.id).eq('finance_modules.code', 'pay').order('created_at', { ascending: false }),
     db.from('finance_pay_evaluations').select('*').eq('customer_id', customer.data.id).order('evaluated_at', { ascending: false }).limit(25),
     db.from('finance_pay_statements').select('*').eq('customer_id', customer.data.id).order('period_end', { ascending: false }).limit(25),
     db.from('finance_pay_delinquencies').select('*').eq('customer_id', customer.data.id).order('created_at', { ascending: false }).limit(25),
@@ -99,7 +99,7 @@ export const getPayAdminOverview = createServerFn({ method: 'POST' }).middleware
   const role = await db.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
   if (role.error || role.data !== true) throw new Error('Acceso denegado');
   const [requests, accounts, tiers, evaluations, delinquencies, statements, restructures] = await Promise.all([
-    db.from('finance_requests').select('*').eq('module', 'pay').order('created_at', { ascending: false }),
+    db.from('finance_requests').select('*, finance_modules!inner(code)').eq('finance_modules.code', 'pay').order('created_at', { ascending: false }),
     db.from('finance_pay_accounts').select('*').order('created_at', { ascending: false }),
     db.from('finance_pay_tier_rules').select('*').order('code'),
     db.from('finance_pay_evaluations').select('*').order('evaluated_at', { ascending: false }).limit(100),
