@@ -324,7 +324,6 @@ function Cart() {
   const cartKey = accountData.cart.map((item) => `${item.product_id}:${item.quantity}`).join(",");
   const {
     data: quoteData,
-    error: quoteError,
   } = useQuery({
     queryKey: ["wallet-quote", currency, cartKey],
     queryFn: () => quote({ data: { currency, points: 0, useReal: true, usePromo: true } }),
@@ -479,10 +478,6 @@ function Cart() {
 
   async function checkout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!walletCoversOrder) {
-      toast.error("Necesitas saldo suficiente en WALLET para cubrir el pedido completo.");
-      return;
-    }
     const parsed = checkoutSchema.safeParse({
       currency,
       ld,
@@ -792,12 +787,10 @@ function Cart() {
                 type="submit"
                 className="w-full"
                 size="lg"
-                  disabled={
+                disabled={
                     busy ||
-                    !walletCoversOrder ||
                     total === null ||
                     !quoteData ||
-                    Boolean(quoteError) ||
                     !identity
                   }
               >
