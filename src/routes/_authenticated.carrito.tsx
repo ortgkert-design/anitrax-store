@@ -325,7 +325,6 @@ function Cart() {
   const {
     data: quoteData,
     error: quoteError,
-    isFetching,
   } = useQuery({
     queryKey: ["wallet-quote", currency, cartKey],
     queryFn: () => quote({ data: { currency, points: 0, useReal: true, usePromo: true } }),
@@ -789,14 +788,14 @@ function Cart() {
                 type="submit"
                 className="w-full"
                 size="lg"
-                disabled={
-                  busy ||
-                  !walletCoversOrder ||
-                  total === null ||
-                  isFetching ||
-                  Boolean(quoteError) ||
-                  !identity
-                }
+                  disabled={
+                    busy ||
+                    !walletCoversOrder ||
+                    total === null ||
+                    !quoteData ||
+                    Boolean(quoteError) ||
+                    !identity
+                  }
               >
                 {busy
                   ? "Enviando…"
