@@ -42,6 +42,7 @@ export function ProductGrid({
   bestSeller = false,
   focusProductId,
   evoMax = false,
+  excludeEvoMax = false,
 }: {
     category?: string;
     query?: string;
@@ -52,6 +53,7 @@ export function ProductGrid({
   bestSeller?: boolean;
   focusProductId?: string | undefined;
   evoMax?: boolean;
+  excludeEvoMax?: boolean;
 }) {
   const { data } = useSuspenseQuery(catalogOptions);
   const { user, currency } = useStore();
@@ -69,6 +71,7 @@ export function ProductGrid({
       p.name.toLocaleLowerCase("es-MX").includes(normalizedQuery) &&
       (!featured || p.featured) &&
       (!sale || p.on_sale) &&
+      (!excludeEvoMax || !p.is_evo_max) &&
       (!bestSeller || data.bestsellers.some((b) => b.product_id === p.id)),
   );
 
