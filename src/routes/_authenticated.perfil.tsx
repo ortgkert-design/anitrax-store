@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { accountOptions } from '@/lib/store-queries';
 import { setReferral } from '@/lib/points/points.functions';
+import { setProfileAvatar } from '@/lib/store.functions';
 import { seo } from '@/lib/commerce';
 import mascot from '@/assets/mascot_character.jpg.asset.json';
 import { toast } from 'sonner';
@@ -24,13 +25,15 @@ function Profile() {
   const username = profile?.username || '—';
   const uid = profile?.free_fire_id || '—';
   const profileSettings = (data.settings ?? {}) as { profile_image_url?: string; profile_cover_url?: string };
-  const profileImage = profileSettings.profile_image_url || mascot.url;
+  const profileImage = profile?.avatar_url || profileSettings.profile_image_url || mascot.url;
   const profileCover = profileSettings.profile_cover_url || mascot.url;
   const profileCoverIsVideo = /\.(mp4|webm|ogg|mov)(?:[?#]|$)/i.test(profileCover);
   const referral = (data.referral && typeof data.referral === 'object' && !Array.isArray(data.referral) ? data.referral : {}) as { code?: string | null; linked_code?: string | null; linked_owner?: { display_name?: string; username?: string; avatar_url?: string | null } | null; uses?: number; purchases?: number; points_generated?: number };
   const [referralInput, setReferralInput] = useState(referral.linked_code ?? '');
   const [referralBusy, setReferralBusy] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
   const saveReferral = useServerFn(setReferral);
+  const saveAvatar = useServerFn(setProfileAvatar);
   const qc = useQueryClient();
   const savedAccounts = data.savedLds?.length ?? 0;
 
@@ -57,6 +60,10 @@ function Profile() {
       <Data label="Puntos por referidos" value={String(referral.points_generated ?? 0)} icon={<BadgeCheck className="h-4 w-4" />} />
     </section>
 
+    <section className="mt-5 border-b border-border py-4" aria-label="Elegir avatar">
+      <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Tu avatar</p><p className="mt-1 text-sm text-muted-foreground">Elige una imagen del catálogo para tu perfil y tus referidos.</p></div>{profile?.avatar_url && <Button variant="ghost" size="sm" disabled={avatarBusy} onClick={async () => { setAvatarBusy(true); try { await saveAvatar({ data: { id: null } }); await qc.invalidateQueries({ queryKey: ['account'] }); toast.success('Avatar retirado'); } catch (error) { toast.error(error instanceof Error ? error.message : 'No se pudo retirar el avatar'); } finally { setAvatarBusy(false); } }}>Usar predeterminado</Button>}</div>
+      {data.avatars?.length ? <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">{data.avatars.map((avatar) => { const selected = profile?.avatar_url === avatar.image_url; return <button key={avatar.id} type="button" disabled={avatarBusy || selected} onClick={async () => { setAvatarBusy(true); try { await saveAvatar({ data: { id: avatar.id } }); await qc.invalidateQueries({ queryKey: ['account'] }); toast.success('Avatar actualizado'); } catch (error) { toast.error(error instanceof Error ? error.message : 'No se pudo guardar el avatar'); } finally { setAvatarBusy(false); } }} className={`group relative aspect-square overflow-hidden rounded-xl border-2 bg-muted/20 transition ${selected ? 'border-primary ring-2 ring-primary/25' : 'border-border hover:border-primary/60'}`} aria-label={`Elegir avatar ${avatar.name}`} aria-pressed={selected}><img src={avatar.image_url} alt={avatar.name} className="h-full w-full object-cover transition group-hover:scale-105" />{selected && <span className="absolute inset-x-1 bottom-1 rounded-full bg-primary px-1 py-0.5 text-center text-[9px] font-bold text-primary-foreground">Actual</span>}</button>; })}</div> : <p className="mt-3 text-sm text-muted-foreground">El catálogo de avatares aún no está disponible.</p>}
+    </section>
     {referral.code && <section className="mt-5 flex flex-col gap-3 border-b border-border py-4 sm:flex-row sm:items-center sm:justify-between">
       <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Tu código de invitación</p><p className="mt-1 font-mono text-xl font-bold tracking-wide">{referral.code}</p><p className="mt-1 text-sm text-muted-foreground">Comparte tu código y consulta tus recompensas en POINTS.</p></div>
       <Button asChild variant="outline" className="shrink-0"><Link to="/points">Ver referidos <ArrowUpRight className="h-4 w-4" /></Link></Button>

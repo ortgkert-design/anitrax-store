@@ -1628,8 +1628,39 @@ export type Database = {
           },
         ]
       }
+      profile_avatars: {
+        Row: {
+          id: string
+          name: string
+          image_url: string
+          active: boolean
+          sort_order: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          image_url: string
+          active?: boolean
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          image_url?: string
+          active?: boolean
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
           customer_code: string
           email: string
@@ -1644,6 +1675,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_url?: string | null
           created_at?: string
           customer_code?: string
           email: string
@@ -1657,6 +1689,7 @@ export type Database = {
           username: string
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
           customer_code?: string
           email?: string
@@ -1897,6 +1930,7 @@ export type Database = {
       }
       pay_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       pay_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      set_profile_avatar: { Args: { _avatar_id: string | null }; Returns: string | null }
       pay_record_payment: {
         Args: { _installment: string; _reference: string }
         Returns: boolean
