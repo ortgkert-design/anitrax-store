@@ -713,14 +713,14 @@ function Cart() {
                     <Wallet aria-hidden="true" />
                     <h3>ANITRAX WALLET</h3>
                   </div>
-                  {wallet?.active ? (
+                  {wallet ? (
                     <div className="space-y-2">
                       <p>Saldo disponible en Wallet ({currency}): <strong>{money(wallet.recharged_balance + wallet.promotional_balance, currency)}</strong></p>
                       <p className="text-xs text-muted-foreground">Saldo promocional: {money(wallet.promotional_balance, currency)} · Saldo real: {money(wallet.recharged_balance, currency)}</p>
                       <p className="text-xs text-muted-foreground">Se aplicará automáticamente al confirmar la compra.</p>
                     </div>
                   ) : (
-                    <p>Wallet disponible para compras en {currency}.</p>
+                    <p>Saldo disponible en Wallet ({currency}): pendiente de actualizar.</p>
                   )}
                   <Button asChild variant="link" size="sm" className="px-0">
                     <Link to="/wallet">Ver cartera</Link>
