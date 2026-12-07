@@ -717,6 +717,11 @@ function Cart() {
                     <div className="space-y-2">
                       <p>Saldo disponible en Wallet ({currency}): <strong>{money(wallet.recharged_balance + wallet.promotional_balance, currency)}</strong></p>
                       <p className="text-xs text-muted-foreground">Saldo promocional: {money(wallet.promotional_balance, currency)} · Saldo real: {money(wallet.recharged_balance, currency)}</p>
+                      {quoteData && !walletCoversOrder && (
+                        <p className="rounded-md border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900" role="alert">
+                          Saldo insuficiente en Wallet para cubrir este pedido en {currency}. Te faltan <strong>{money(wallet.due, currency)}</strong>. Recarga tu Wallet con Zelle para continuar.
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground">Se aplicará automáticamente al confirmar la compra.</p>
                     </div>
                   ) : (
