@@ -79,11 +79,11 @@ function readSavedLdCache(storageKey: string): SavedLd[] {
 
 type DetailRecord = Record<string, unknown>;
 
-function Step({ number, title, children }: { number: string; title: string; children: ReactNode }) {
+function Step({ number, title, children }: { number?: string; title: string; children: ReactNode }) {
   return (
     <section className="cart-step">
       <div className="cart-step__heading">
-        <span className="cart-step__number">{number}</span>
+        {number && <span className="cart-step__number">{number}</span>}
         <h2>{title}</h2>
       </div>
       {children}
@@ -330,7 +330,9 @@ function Cart() {
     queryKey: ["wallet-quote", currency, cartKey],
     queryFn: () => quote({ data: { currency, points: 0, useReal: true, usePromo: true } }),
     enabled: accountData.cart.length > 0,
-    staleTime: 15000,
+    staleTime: 0,
+    refetchInterval: 3000,
+    refetchOnWindowFocus: true,
   });
   const wallet = quoteData?.wallet;
   const walletUsed = Boolean(wallet?.active && wallet.recharged + wallet.promotional > 0);
@@ -713,11 +715,12 @@ function Cart() {
                   </div>
                   {wallet?.active ? (
                     <div className="space-y-2">
-                      <p>Wallet se aplicará automáticamente al confirmar la compra.</p>
-                      <p className="text-xs text-muted-foreground">Saldo promocional: {money(wallet.promotional_balance, "MXN")} · Saldo real: {money(wallet.recharged_balance, "MXN")}</p>
+                      <p>Saldo disponible en Wallet ({currency}): <strong>{money(wallet.recharged_balance + wallet.promotional_balance, currency)}</strong></p>
+                      <p className="text-xs text-muted-foreground">Saldo promocional: {money(wallet.promotional_balance, currency)} · Saldo real: {money(wallet.recharged_balance, currency)}</p>
+                      <p className="text-xs text-muted-foreground">Se aplicará automáticamente al confirmar la compra.</p>
                     </div>
                   ) : (
-                    <p>Wallet disponible para compras en MXN.</p>
+                    <p>Wallet disponible para compras en {currency}.</p>
                   )}
                   <Button asChild variant="link" size="sm" className="px-0">
                     <Link to="/wallet">Ver cartera</Link>
@@ -743,7 +746,7 @@ function Cart() {
           </div>
 
           <form className="cart-summary-column" onSubmit={checkout}>
-            <Step number="4" title="Método de pago">
+            <Step title="Instrucciones de pago">
               <p className="cart-summary-intro">
                 El carrito se paga únicamente con tu saldo disponible en ANITRAX WALLET.
               </p>
