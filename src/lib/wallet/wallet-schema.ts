@@ -43,6 +43,10 @@ export const walletQuoteSchema = pointsQuoteSchema.extend({
   wallet: z.object({
     active: z.boolean(), recharged_balance: z.number(), promotional_balance: z.number(),
     recharged: z.number(), promotional: z.number(), due: z.number(), promo_max_percent: z.number().nullable(),
+    native: z.object({
+      MXN: z.object({ recharged: z.number(), promotional: z.number() }),
+      USD: z.object({ recharged: z.number(), promotional: z.number() }),
+    }),
   }),
 });
 

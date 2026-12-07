@@ -337,6 +337,7 @@ function Cart() {
   const wallet = quoteData?.wallet;
   const walletUsed = Boolean(wallet?.active && wallet.recharged + wallet.promotional > 0);
   const walletCoversOrder = Boolean(wallet?.active && wallet?.due === 0 && walletUsed);
+  const nativeWallet = wallet?.native;
   const prices = accountData.cart.map((item) =>
     item.products ? priceFor(item.products, currency, catalog.settings?.mxn_per_usd ?? null) : null,
   );
@@ -715,8 +716,14 @@ function Cart() {
                   </div>
                   {wallet ? (
                     <div className="space-y-2">
-                      <p>Saldo disponible en Wallet ({currency}): <strong>{money(wallet.recharged_balance + wallet.promotional_balance, currency)}</strong></p>
-                      <p className="text-xs text-muted-foreground">Saldo promocional: {money(wallet.promotional_balance, currency)} · Saldo real: {money(wallet.recharged_balance, currency)}</p>
+                      <p>Saldo aplicable a esta compra ({currency}): <strong>{money(wallet.recharged_balance + wallet.promotional_balance, currency)}</strong></p>
+                      {nativeWallet && (
+                        <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                          <span>Saldo real MXN: <strong>{money(nativeWallet.MXN.recharged, "MXN")}</strong></span>
+                          <span>Saldo real USD: <strong>{money(nativeWallet.USD.recharged, "USD")}</strong></span>
+                        </div>
+                      )}
+                      <p className="text-xs text-muted-foreground">Promocional en {currency}: {money(wallet.promotional_balance, currency)} · La moneda seleccionada define el precio del carrito.</p>
                       {quoteData && !walletCoversOrder && (
                         <p className="rounded-md border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900" role="alert">
                           Saldo insuficiente en Wallet para cubrir este pedido en {currency}. Te faltan <strong>{money(wallet.due, currency)}</strong>. Recarga tu Wallet con Zelle para continuar.
