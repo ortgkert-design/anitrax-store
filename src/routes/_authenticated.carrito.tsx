@@ -787,12 +787,7 @@ function Cart() {
                 type="submit"
                 className="w-full"
                 size="lg"
-                disabled={
-                    busy ||
-                    total === null ||
-                    !quoteData ||
-                    !identity
-                  }
+                disabled={busy}
               >
                 {busy
                   ? "Enviando…"
