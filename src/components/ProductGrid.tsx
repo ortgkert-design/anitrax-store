@@ -242,7 +242,7 @@ export function ProductGrid({
               </Button>
             ) : (
               <Button asChild size="sm" variant="outline" className="product-card__cta">
-                <Link to="/auth" search={{ mode: "login", redirect: "/catalogo" }}>
+                <Link to="/auth" search={{ mode: "login", redirect: "/" }}>
                   Iniciar sesión <ArrowUpRight aria-hidden="true" />
                 </Link>
               </Button>

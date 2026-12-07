@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleUserRound,
-  CreditCard,
   Globe2,
   Heart,
   Minus,
@@ -21,9 +20,8 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
 import { accountOptions, catalogOptions } from "@/lib/store-queries";
-import { changeCart, createOrder, reportPayment } from "@/lib/store.functions";
+import { changeCart, createOrder } from "@/lib/store.functions";
 import { quoteCheckout } from "@/lib/wallet/wallet.functions";
 import { saveFreeFireVerification } from "@/lib/freefire/freefire.functions";
 import { checkoutSchema, money, priceFor, seo } from "@/lib/commerce";
@@ -311,16 +309,13 @@ function Cart() {
     return savedLds[0];
   }, [accountData.profile, profileVerification, savedLds]);
   const [useReferral, setUseReferral] = useState(Boolean(referral.available && referral.linked_code));
-  const [useWallet, setUseWallet] = useState(false);
-  const [useReal, setUseReal] = useState(false);
-  const [usePromo, setUsePromo] = useState(false);
+  const useWallet = true;
+  const useReal = true;
+  const usePromo = true;
   const [ld, setLd] = useState(defaultIdentity?.uid ?? "");
   const [identity, setIdentity] = useState<LdIdentity | undefined>(defaultIdentity);
   const [checkingLd, setCheckingLd] = useState(false);
   const [usingOtherLd, setUsingOtherLd] = useState(false);
-  const [method, setMethod] = useState("");
-  const [paymentStep, setPaymentStep] = useState(false);
-  const [paymentSubmitted, setPaymentSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
   const verifiedDefault = useRef("");
@@ -332,19 +327,14 @@ function Cart() {
     error: quoteError,
     isFetching,
   } = useQuery({
-    queryKey: ["points-quote", currency, cartKey, useWallet, useReal, usePromo],
-    queryFn: () => quote({ data: { currency, points: 0, useReal: useWallet && useReal, usePromo: useWallet && usePromo } }),
+    queryKey: ["wallet-quote", currency, cartKey],
+    queryFn: () => quote({ data: { currency, points: 0, useReal: true, usePromo: true } }),
     enabled: accountData.cart.length > 0,
     staleTime: 15000,
   });
   const wallet = quoteData?.wallet;
-  const walletUsed = Boolean(
-    useWallet &&
-      (useReal || usePromo) &&
-      wallet &&
-      wallet.recharged + wallet.promotional > 0,
-  );
-  const needsMethod = !walletUsed || (wallet?.due ?? 0) > 0;
+  const walletUsed = Boolean(wallet?.active && wallet.recharged + wallet.promotional > 0);
+  const walletCoversOrder = Boolean(wallet?.active && wallet?.due === 0 && walletUsed);
   const prices = accountData.cart.map((item) =>
     item.products ? priceFor(item.products, currency, catalog.settings?.mxn_per_usd ?? null) : null,
   );
@@ -354,7 +344,6 @@ function Cart() {
         (sum, value, index) => sum + (value ?? 0) * (accountData.cart[index]?.quantity ?? 0),
         0,
       );
-  const selectedMethod = catalog.methods.find((item) => item.id === method);
   const region = (
     identity?.region === "sg" || identity?.region === "ind" || identity?.region === "br"
       ? identity.region
@@ -484,33 +473,22 @@ function Cart() {
 
   async function checkout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (needsMethod && !paymentStep) {
-      if (!selectedMethod) {
-        toast.error("Selecciona un método de pago");
-        return;
-      }
-      setPaymentStep(true);
+    if (!walletCoversOrder) {
+      toast.error("Necesitas saldo suficiente en WALLET para cubrir el pedido completo.");
       return;
     }
     const parsed = checkoutSchema.safeParse({
       currency,
       ld,
-      method: needsMethod ? method : null,
+      method: null,
       points: 0,
       key,
-      use_real: useReal,
-      use_promo: usePromo,
+      use_real: true,
+      use_promo: true,
       region,
       referral_code: useReferral ? (referral.linked_code ?? null) : null,
       use_referral: useReferral,
     });
-    if (!needsMethod && !selectedMethod) {
-      setMethod("");
-    }
-    if (needsMethod && !method) {
-      toast.error("Selecciona un método de pago");
-      return;
-    }
     if (!identity || identity.uid !== ld.replace(/\D/g, "")) {
       toast.error("Espera a que aparezca la información verificada del jugador");
       return;
@@ -521,44 +499,9 @@ function Cart() {
     }
     setBusy(true);
     try {
-      if (needsMethod && selectedMethod) {
-        const formData = new FormData(event.currentTarget);
-        const file = formData.get("receipt");
-        const reference = String(formData.get("reference") ?? "").trim();
-        if (
-          !(file instanceof File) ||
-          file.size <= 0 ||
-          file.size > 5 * 1024 * 1024 ||
-          !["image/png", "image/jpeg", "image/webp", "application/pdf"].includes(file.type) ||
-          reference.length < 2 ||
-          reference.length > 200
-        ) {
-          toast.error("Agrega una referencia y un ticket válido de hasta 5 MB");
-          return;
-        }
-        if (!accountData.profile?.id) throw new Error("No se pudo identificar tu cuenta");
-        const createdOrder = await create({ data: parsed.data });
-        const orderId = String(createdOrder);
-        try {
-          const extension = file.type === "application/pdf" ? "pdf" : file.type.split("/")[1];
-          const receiptPath = `${accountData.profile.id}/${orderId}/${crypto.randomUUID()}.${extension}`;
-          const uploaded = await supabase.storage.from("payment-receipts").upload(receiptPath, file, {
-            contentType: file.type,
-          });
-          if (uploaded.error) throw uploaded.error;
-          await reportPayment({ data: { id: orderId, reference, receipt: receiptPath } });
-        } catch {
-          toast.error("El pedido quedó creado, pero el comprobante no se pudo enviar. Puedes finalizarlo en Mis compras.");
-          await nav({ to: "/compras" });
-          return;
-        }
-        setPaymentSubmitted(true);
-        toast.success("Pedido creado y comprobante enviado para revisión");
-      } else {
-        await create({ data: parsed.data });
-        await nav({ to: "/compras" });
-        toast.success("Pedido creado");
-      }
+      await create({ data: parsed.data });
+      await nav({ to: "/compras" });
+      toast.success("Pedido pagado con WALLET");
       await Promise.all(
         ["account", "points", "points-quote", "wallet", "finance"].map((keyName) =>
           qc.invalidateQueries({ queryKey: [keyName] }),
@@ -769,45 +712,9 @@ function Cart() {
                     <h3>ANITRAX WALLET</h3>
                   </div>
                   {wallet?.active ? (
-                    <div className="space-y-3">
-                      <label className="cart-check cart-wallet-toggle">
-                        <input
-                          type="checkbox"
-                          checked={useWallet}
-                          onChange={(event) => {
-                            const enabled = event.target.checked;
-                            setUseWallet(enabled);
-                            setUsePromo(enabled && wallet.promotional_balance > 0);
-                            setUseReal(enabled && wallet.recharged_balance > 0);
-                          }}
-                        />
-                        <span>
-                          <strong>Usar ANITRAX WALLET</strong>
-                          <small>Marca esta opción para aplicar tu saldo al pedido.</small>
-                        </span>
-                      </label>
-                      {useWallet && (
-                        <div className="cart-wallet-balances">
-                          <label className="cart-check">
-                            <input
-                              type="checkbox"
-                              checked={usePromo}
-                              disabled={wallet.promotional_balance <= 0}
-                              onChange={(event) => setUsePromo(event.target.checked)}
-                            />
-                            <span>Saldo promocional<small>Disponible: {money(wallet.promotional_balance, "MXN")}</small></span>
-                          </label>
-                          <label className="cart-check">
-                            <input
-                              type="checkbox"
-                              checked={useReal}
-                              disabled={wallet.recharged_balance <= 0}
-                              onChange={(event) => setUseReal(event.target.checked)}
-                            />
-                            <span>Saldo real<small>Disponible: {money(wallet.recharged_balance, "MXN")}</small></span>
-                          </label>
-                        </div>
-                      )}
+                    <div className="space-y-2">
+                      <p>Wallet se aplicará automáticamente al confirmar la compra.</p>
+                      <p className="text-xs text-muted-foreground">Saldo promocional: {money(wallet.promotional_balance, "MXN")} · Saldo real: {money(wallet.recharged_balance, "MXN")}</p>
                     </div>
                   ) : (
                     <p>Wallet disponible para compras en MXN.</p>
@@ -836,77 +743,16 @@ function Cart() {
           </div>
 
           <form className="cart-summary-column" onSubmit={checkout}>
-            <Step number="4" title={paymentStep ? "Datos de pago" : "Método de pago"}>
+            <Step number="4" title="Método de pago">
               <p className="cart-summary-intro">
-                {walletUsed
-                  ? "Selecciona cómo cubrir el saldo restante."
-                  : paymentStep
-                    ? "Completa los datos y sube tu ticket para enviar el pedido a revisión."
-                    : "Elige un método para continuar con el pago."}
+                El carrito se paga únicamente con tu saldo disponible en ANITRAX WALLET.
               </p>
-              {!needsMethod ? (
+              {walletCoversOrder ? (
                 <p className="cart-paid-message">
                   <CheckCircle2 aria-hidden="true" /> Tu saldo WALLET cubre el pedido completo.
                 </p>
-              ) : paymentSubmitted ? (
-                <div className="cart-paid-message">
-                  <CheckCircle2 aria-hidden="true" /> Pedido y comprobante enviados. Puedes revisar el estado en Mis compras.
-                </div>
-              ) : paymentStep && selectedMethod ? (
-                <div className="payment-details-form">
-                  <div className="payment-instructions">
-                    <strong>{selectedMethod.name}</strong>
-                    <p>{selectedMethod.receiving_details}</p>
-                    <p>{selectedMethod.instructions}</p>
-                  </div>
-                  <label className="field-label">
-                    Referencia del pago
-                    <Input name="reference" required minLength={2} maxLength={200} placeholder="Folio, nombre o referencia" />
-                  </label>
-                  <label className="field-label">
-                    Ticket o comprobante
-                    <Input name="receipt" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required />
-                    <span className="field-help">Imagen o PDF de hasta 5 MB.</span>
-                  </label>
-                  <Button type="button" variant="outline" onClick={() => setPaymentStep(false)} disabled={busy}>
-                    Cambiar método
-                  </Button>
-                </div>
               ) : (
-                <>
-                  <div className="payment-methods">
-                    {catalog.methods.map((paymentMethod) => (
-                      <label
-                        key={paymentMethod.id}
-                        className={`payment-method ${method === paymentMethod.id ? "payment-method--active" : ""}`}
-                      >
-                        <input
-                          type="radio"
-                          name="method"
-                          value={paymentMethod.id}
-                          checked={method === paymentMethod.id}
-                          onChange={() => {
-                            setMethod(paymentMethod.id);
-                            setPaymentStep(false);
-                            setPaymentSubmitted(false);
-                          }}
-                        />
-                        <span>
-                          <strong>
-                            <CreditCard aria-hidden="true" />{" "}
-                            {paymentMethod.slug === "oxxo" ? "OXXO" : paymentMethod.name}
-                          </strong>
-                          <small>Pago revisado manualmente.</small>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  {!catalog.methods.length && (
-                    <p className="text-sm text-muted-foreground">
-                      Los métodos de pago todavía no están configurados.
-                    </p>
-                  )}
-                </>
+                <p className="text-sm text-muted-foreground">Tu saldo WALLET no alcanza para cubrir este pedido. Recarga tu Wallet con Zelle y vuelve a intentarlo.</p>
               )}
             </Step>
             <section className="cart-total-card">
@@ -914,9 +760,9 @@ function Cart() {
                 <span>Total estimado</span>
                 <strong>{money(quoteData?.total ?? total, currency)}</strong>
               </div>
-              {walletUsed && wallet && (
+              {wallet && (
                 <div className="cart-total-card__due">
-                  <span>Por pagar después del saldo</span>
+                  <span>Saldo faltante en Wallet</span>
                   <strong>{money(wallet.due, currency)}</strong>
                 </div>
               )}
@@ -925,29 +771,21 @@ function Cart() {
                 tu pedido llegue a la cuenta correcta.
               </p>
               <Button
-                type={needsMethod && !paymentStep ? "button" : "submit"}
+                type="submit"
                 className="w-full"
                 size="lg"
                 disabled={
                   busy ||
-                  (needsMethod && !selectedMethod) ||
-                  paymentSubmitted ||
+                  !walletCoversOrder ||
                   total === null ||
                   isFetching ||
                   Boolean(quoteError) ||
                   !identity
                 }
-                onClick={() => {
-                  if (needsMethod && !paymentStep && selectedMethod) setPaymentStep(true);
-                }}
               >
                 {busy
                   ? "Enviando…"
-                  : needsMethod && !paymentStep
-                    ? "Continuar al pago"
-                    : needsMethod
-                      ? "Crear pedido y enviar comprobante"
-                      : "Pagar con WALLET"}
+                  : "Pagar con WALLET"}
               </Button>
             </section>
           </form>

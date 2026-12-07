@@ -24,7 +24,7 @@ export function CatalogPlatformCards({ categories, products, compact = false }: 
         return (
           <Link
             key={platform.slug}
-            to="/catalogo"
+            to="/"
             search={{ cat: platform.slug, product: undefined }}
             className={`catalog-platform-card catalog-platform-card--${platform.accent} ${comingSoon ? "catalog-platform-card--soon" : ""}`}
           >

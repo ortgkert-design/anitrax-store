@@ -116,8 +116,9 @@ function RechargeForm({ min, max }: { min: number; max: number }) {
   const [method, setMethod] = useState('');
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
-  const selected = catalog.methods.find(m => m.id === method);
-  if (!catalog.methods.length) return <p className="py-8 text-sm text-muted-foreground">Las recargas se habilitarán cuando administración configure los métodos de pago.</p>;
+  const rechargeMethods = catalog.methods.filter(m => m.slug === 'zelle' || m.name.toLowerCase().includes('zelle'));
+  const selectedRechargeMethod = rechargeMethods.find(m => m.id === method);
+  if (!rechargeMethods.length) return <p className="py-8 text-sm text-muted-foreground">Las recargas por Zelle se habilitarán cuando administración configure ese método.</p>;
   return <form className="max-w-xl space-y-5" onSubmit={async e => {
     e.preventDefault();
     if (!user) return;
@@ -127,14 +128,14 @@ function RechargeForm({ min, max }: { min: number; max: number }) {
     const reference = String(f.get('reference') ?? '').trim();
     const file = f.get('receipt');
     if (!Number.isFinite(amount) || amount < min || amount > max) { toast.error(`El importe debe estar entre ${money(min, 'MXN')} y ${money(max, 'MXN')}`); return; }
-    if (!selected) { toast.error('Elige un método de pago'); return; }
+    if (!selectedRechargeMethod) { toast.error('Elige Zelle para recargar Wallet'); return; }
     if (!(file instanceof File) || !file.size || file.size > 5242880 || !receiptTypes.includes(file.type) || reference.length < 2 || reference.length > 200) { toast.error('Usa una imagen o PDF de hasta 5 MB y una referencia válida'); return; }
     setBusy(true);
     try {
       const path = `${user.id}/wallet/${key}/${crypto.randomUUID()}.${file.type === 'application/pdf' ? 'pdf' : file.type.split('/')[1]}`;
       const { error } = await supabase.storage.from('payment-receipts').upload(path, file, { contentType: file.type });
       if (error) throw error;
-      await send({ data: { amount, method: selected.id, reference, receipt: path, key } });
+      await send({ data: { amount, method: selectedRechargeMethod.id, reference, receipt: path, key } });
       setKey(crypto.randomUUID()); setMethod(''); form.reset();
       await Promise.all(['wallet', 'finance'].map(k => qc.invalidateQueries({ queryKey: [k] })));
       toast.success('Solicitud enviada. Se acreditará cuando sea aprobada.');
@@ -145,11 +146,11 @@ function RechargeForm({ min, max }: { min: number; max: number }) {
     <label className="field-label">Importe a recargar (MXN)<Input name="amount" type="number" inputMode="decimal" min={min} max={max} step="0.01" required placeholder={`${min} – ${max}`} /></label>
     <fieldset>
       <legend className="mb-3 text-sm font-semibold">Método de pago</legend>
-      <div className="grid grid-cols-2 gap-2">{catalog.methods.map(m => <label key={m.id} className={'rounded-lg border p-3 text-sm ' + (method === m.id ? 'border-primary bg-primary/10' : 'border-border bg-card')}>
+      <div className="grid gap-2">{rechargeMethods.map(m => <label key={m.id} className={'rounded-lg border p-3 text-sm ' + (method === m.id ? 'border-primary bg-primary/10' : 'border-border bg-card')}>
         <input type="radio" name="method" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} className="mr-2" /><strong>{m.slug === 'oxxo' ? 'OXXO' : m.name}</strong>
       </label>)}</div>
     </fieldset>
-    {selected && <section className="border-l-2 border-primary pl-3 text-sm"><h3 className="font-bold">{selected.name}</h3><p className="whitespace-pre-wrap break-words">{selected.receiving_details}</p><p className="mt-2 whitespace-pre-wrap">{selected.instructions}</p></section>}
+    {selectedRechargeMethod && <section className="border-l-2 border-primary pl-3 text-sm"><h3 className="font-bold">{selectedRechargeMethod.name}</h3><p className="whitespace-pre-wrap break-words">{selectedRechargeMethod.receiving_details}</p><p className="mt-2 whitespace-pre-wrap">{selectedRechargeMethod.instructions}</p></section>}
     <label className="field-label">Referencia del pago<Input name="reference" required minLength={2} maxLength={200} /></label>
     <label className="field-label">Comprobante (imagen o PDF, máximo 5 MB)<Input name="receipt" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required /></label>
     <p className="text-xs text-muted-foreground">Tu solicitud queda pendiente de revisión. El saldo se acredita solo después de la aprobación de administración.</p>
