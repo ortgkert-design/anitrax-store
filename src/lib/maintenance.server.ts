@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { storeImageUrl } from './store-image-url';
+import { normalizeSupabaseKey, normalizeSupabaseUrl } from '@/integrations/supabase/env';
 
 export function maintenanceClient(token?: string) {
-  const url = process.env['SUPABASE_URL'];
-  const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const url = normalizeSupabaseUrl(process.env['SUPABASE_URL']);
+  const key = normalizeSupabaseKey(process.env['SUPABASE_PUBLISHABLE_KEY']);
   if (!url || !key) throw new Error('Tienda no disponible');
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -34,7 +35,7 @@ export async function readMaintenance(token?: string) {
   }
   let logoUrl = data?.logo_url ?? '';
   if (logoUrl.startsWith('brand/')) {
-    logoUrl = storeImageUrl(process.env['SUPABASE_URL'] ?? '', logoUrl);
+    logoUrl = storeImageUrl(normalizeSupabaseUrl(process.env['SUPABASE_URL']) ?? '', logoUrl);
   }
   return { enabled: data?.maintenance_enabled ?? false, message: data?.maintenance_message ?? 'Estamos en mantenimiento. Volveremos pronto.', logoUrl, isAdmin };
 }
